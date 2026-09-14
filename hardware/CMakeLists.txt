@@ -7,7 +7,7 @@ project(CalyxGBHardware C)
 include_directories(include)
 
 #executable and the source file from where it's compiled
-add_executable(test_buttons src/test_buttons.c)
+add_executable(calyx_input_daemon src/calyx_input_daemon.c)
 
 # adding lgpio library
-target_link_libraries(test_buttons lgpio)
+target_link_libraries(calyx_input_daemon lgpio)

@@ -13,6 +13,8 @@
 #define PIN_BTN_B 13
 #define PIN_BTN_A 6
 
+#define PIN_BTN_TURBO 5
+
 #define PIN_BTN_POWER 3
 
 #endif

@@ -1,7 +1,7 @@
 all:
 	@mkdir -p build
 	@cd build && cmake .. && make
-	@echo "Build done! run with ./build/test_buttons"
+	@echo "Build done! run with ./build/calyx_input_daemon"
 
 clean:
-	rm -rf build test_buttons
+	rm -rf build calyx_input_daemon

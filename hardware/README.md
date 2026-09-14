@@ -42,14 +42,20 @@ To enable turning the Raspberry Pi on and off using a physical button connected 
    ```
 **Components**
 
+* **System Power LED (Green)**
+  * **Function:** Hardware power status indicator.
+  * **Wiring:** Connected directly across the 3.3V power rail (via a 5kΩ current-limiting resistor) and the Ground (GND) rail. Illuminates automatically when the board boots.
 * **4-Pin Tactile Buttons (Input)**
   * **Breadboard Placement:** Always mount the buttons across the center dividing trench of the breadboard to prevent internal rails from shorting the pins.
   * **Pin Connection (Diagonal Rule):** Always wire the **diagonally opposite legs**. Connect one leg to the assigned GPIO pin, and the diagonally opposite leg directly to the Ground (GND) rail.
   * **Circuit Logic:** Active-low logic. Do not connect to 3.3V or 5V power pins.
+* **Turbo Button & Action LED (Yellow)**
+   * **Function:** Fast-forwards the emulator (speeds up gameplay) while held, providing active mechanical visual feedback.
+   * **Wiring:** The LED anode (longer leg) connects to the 3.3V rail via a 1kΩ resistor. The cathode (shorter leg) connects to the Turbo button's GPIO input node. Pressing the button provides a path to Ground, illuminating the LED while pulling the GPIO pin to 0V.
 
 **Wire Color Conventions**
 * **Grey:** Grounding wires (GND)
-* **Red:** Power Button Signal (GPIO 3 wake-up signal only, NOT a voltage supply)
+* **Red:** Voltage supply (3.3V / 5V)
 
 **GPIO Pin Mapping (BCM Numbering)**
 
@@ -63,11 +69,13 @@ To enable turning the Raspberry Pi on and off using a physical button connected 
 * Right Arrow: GPIO 12
 
 **Action & Menu Buttons**
+* Select Button (Left): GPIO 26
+* Start Button (Right): GPIO 19
+
 * Button B (Left): GPIO 13
 * Button A (Right): GPIO 6
 
-* Select Button (Left): GPIO 26
-* Start Button (Right): GPIO 19
+* Turbo Button: GPIO 5
 
 *Note: The hardware pinout documented here must always stay synchronized with the macro definitions in `include/console_config.h`.*
 
@@ -78,15 +86,15 @@ Once the setup is complete, navigate into the `hardware` directory, build the pr
 ```bash
 cd hardware
 make
-./build/test_buttons
+./build/calyx_input_daemon
 ```
 
 ## Visual Reference
 
 <!-- TO DO LA FINAL SA ADAUG BREADBOARD -->
-<!-- ![Fritzing Breadboard Schematic](schematics/exports/breadboard_schematic.png)
-*Figure 1: Complete breadboard wiring schematic.* -->
+![Fritzing Breadboard Schematic](schematics/exports/breadboard_schematic.png)
+*Figure 1: Breadboard wiring schematic.*
 
 <img src="schematics/exports/pinout_reference.png" alt="Raspberry Pi 3 A+ Pinout" width="250">
 <br>
-<em>Figure 1: Raspberry Pi 3 Model A+ BCM Pinout Reference.</em>
+<em>Figure 2: Raspberry Pi 3 Model A+ BCM Pinout Reference.</em>
