@@ -22,5 +22,7 @@ hardware/boilerplates/ipc_fifo/fifo
 hardware/boilerplates/gpio_hardware/led_blink
 hardware/boilerplates/gpio_hardware/button_poll
 
-launcher/data/roms/*.gb
+data/roms/*.gb
+
+__pycache__
 
