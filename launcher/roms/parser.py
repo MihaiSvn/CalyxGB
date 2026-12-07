@@ -152,7 +152,9 @@ def parse_rom_header(rom_path: Path) -> RomHeader:
 
 
 if __name__ == "__main__":
-    roms_dir = Path(__file__).resolve().parent.parent.parent / "data" / "roms"
+    roms_dir = Path(__file__).resolve().parent.parent.parent / "tests" / "fixtures"
+    # roms_dir = Path(__file__).resolve().parent.parent.parent / "data" / "roms"
+
 
     for rom_file in sorted(roms_dir.glob("*.gb")):
         try:
