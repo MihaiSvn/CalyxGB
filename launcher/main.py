@@ -3,9 +3,10 @@ from pathlib import Path
 from launcher.db.repository import GameRepository
 from launcher.metadata.parse_xml_database import parse_xml_database
 from launcher.metadata.scanner import scan_folder
+from launcher.runner import launch_game
 
 ROMS_DIR = Path(__file__).resolve().parent.parent / "data" / "roms"
-
+EMULATOR_CMD = ["sameboy"]  
 
 def ensure_catalog_loaded(repo: GameRepository) -> None:
     """Import the bundled No-Intro DAT into SQLite if the catalog is empty."""
@@ -33,6 +34,28 @@ def main() -> None:
             f" - {game['official_name']} "
             f"(internal={game['internal_title']}, battery={bool(game['has_battery'])})"
         )
+
+    if not games:
+        return
+
+    choice = input("\nSelect game number to launch (Enter to quit): ").strip()
+    if not choice.isdigit():
+        return
+
+    index = int(choice) - 1
+    if not (0 <= index < len(games)):
+        print("Invalid selection.")
+        return
+
+    selected = games[index]
+    print(f"Launching {selected['official_name']}...")
+    elapsed = launch_game(
+        repo=repo,
+        sha1=selected["sha1"],
+        rom_path=Path(selected["rom_path"]),
+        emulator_cmd=EMULATOR_CMD,
+    )
+    print(f"Session finished. Recorded {elapsed}s.")
 
     # HERE START UI
 
