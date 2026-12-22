@@ -6,7 +6,7 @@ def parse_xml_database():
     
     game_db: dict[str, str]={} #sha1 -> name
     
-    dat_file = Path(__file__).resolve().parent.parent.parent / "data" / "Nintendo - Game Boy (20261217-070718).dat"
+    dat_file = Path(__file__).resolve().parent.parent.parent / "data" / "nintendo_gb.dat"
     tree = ET.parse(dat_file)
     root = tree.getroot()
 
