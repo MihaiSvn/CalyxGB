@@ -45,7 +45,8 @@ class GameRepository:
                 )
             """)
 
-    #no-intro-catalog stuff
+    # NO-INTRO-CATALOG STUFF
+
     def import_catalog(self, mapping: dict[str,str]) -> int:
         """Bulk insert or update {sha1: official_name} entries in no_intro_catalog."""
         rows = [(sha1.lower(), name) for sha1, name in mapping.items()]
@@ -65,7 +66,15 @@ class GameRepository:
             ).fetchone()
         return row["name"] if row else None
 
-    #crud for games table
+
+    def is_catalog_empty(self) -> bool:
+        """Return True if no_intro_catalog has no rows yet."""
+        with self._connect() as conn:
+            row = conn.execute("SELECT 1 FROM no_intro_catalog LIMIT 1").fetchone()
+        return row is None
+
+    # CRUD FOR GAMES TABLE
+
     def upsert_game(self, game: dict) -> None:
         """Insert a new game or update metadata for an existing SHA-1."""
         with self._connect() as conn:
@@ -152,14 +161,3 @@ class GameRepository:
                 """,
                 (now, max(0, int(duration_seconds)), sha1.lower()),
             )
-if __name__ == "__main__":
-    from launcher.roms.parse_xml_database import parse_xml_database
-
-    repo = GameRepository()
-    catalog = parse_xml_database()
-    count = repo.import_catalog(catalog)
-    print(f"Imported {count} games into no_intro_catalog.")
-
-    # Quick test lookup
-    sample_sha1 = next(iter(catalog))
-    print(f"Lookup {sample_sha1[:8]}... -> {repo.lookup_official_name(sample_sha1)}")

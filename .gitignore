@@ -25,7 +25,6 @@ hardware/boilerplates/gpio_hardware/button_poll
 data/roms/*.gb
 data/covers/*.png
 data/screenshots/*.png
-data/*.dat
 data/library.db
 
 __pycache__
