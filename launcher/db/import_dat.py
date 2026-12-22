@@ -1,5 +1,5 @@
 from launcher.db.repository import GameRepository
-from launcher.roms.parse_xml_database import parse_xml_database
+from launcher.metadata.parse_xml_database import parse_xml_database
 
 
 def main() -> None:

@@ -27,5 +27,13 @@ data/covers/*.png
 data/screenshots/*.png
 data/library.db
 
-__pycache__
+
+# Virtual environments
+.venv/
+venv/
+
+# Python & pytest cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
