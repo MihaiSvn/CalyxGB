@@ -1,7 +1,6 @@
 from pathlib import Path
 
-from .hasher import compute_sha1
-from .parse_xml_database import parse_xml_database
+from ..roms.hasher import compute_sha1
 from .media import fetch_cover_bytes,fetch_screenshot_bytes,save_image, COVERS_DIR, SCREENSHOTS_DIR
 from launcher.db.repository import GameRepository
 from launcher.roms.parser import parse_rom_header
