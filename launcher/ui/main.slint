@@ -3,6 +3,7 @@ import { GameItem } from "models.slint";
 import { GameCard } from "components/game_card.slint";
 import { Header } from "components/header.slint";
 import { Footer } from "components/footer.slint";
+import { InputHandler } from "components/input_handler.slint";
 export component MainWindow inherits Window {
     width: 800px;
     height: 480px;
@@ -13,10 +14,19 @@ export component MainWindow inherits Window {
 
     // in property <[GameItem]> games;
 
+    callback input_event(string);
+    InputHandler {
+        width: parent.width;
+        height: parent.height;
+
+        input_event(code) => {
+            root.input_event(code);
+        }
+    }
+    
     in property <[GameItem]> games: [
         {
             title: "Pokémon Crystal",
-            platform: "GBC",
             hours: "14.5 hrs",
             cover: @image-url("assets/default_background.png"),
             screenshot: @image-url("assets/default_background.png"),
@@ -25,7 +35,6 @@ export component MainWindow inherits Window {
         },
         {
             title: "Link's Awakening DX",
-            platform: "GBC",
             hours: "8.2 hrs",
             cover: @image-url("assets/default_background.png"),
             screenshot: @image-url("assets/default_background.png"),
@@ -34,7 +43,6 @@ export component MainWindow inherits Window {
         },
         {
             title: "Metroid II",
-            platform: "DMG",
             hours: "6.4 hrs",
             cover: @image-url("assets/default_background.png"),
             screenshot: @image-url("assets/default_background.png"),
@@ -43,7 +51,6 @@ export component MainWindow inherits Window {
         },
         {
             title: "Kirby's Dream Land",
-            platform: "DMG",
             hours: "3.1 hrs",
             cover: @image-url("assets/default_background.png"),
             screenshot: @image-url("assets/default_background.png"),

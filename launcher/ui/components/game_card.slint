@@ -8,9 +8,18 @@ export component GameCard inherits Rectangle {
     height: is_selected ? 250px : 200px;
     border-radius: 12px;
     clip:true;
+
     background: game.cover-color;
     border-width: is_selected == true ? 3px : 1px;
     border-color: is_selected == true ? #4ADE80 : #1F2937;
+
+    drop-shadow-blur: is_selected ? 18px: 0px;
+    drop-shadow-color: is_selected ? #4ADE8055 : transparent;
+
+    animate width, height {
+        duration: 150ms;
+        easing: ease-out;
+    }
     
     Image {
         width: parent.width;
@@ -25,25 +34,68 @@ export component GameCard inherits Rectangle {
         width: parent.width;
         height: 60px;
         border-radius: 10px;
-        background: #0E1210CC;
+        background: #0E1411D9;
 
         VerticalLayout {
             padding-left: 12px;
+            padding-right: 12px;
             alignment: center;
             spacing: 2px;
 
-            Text {
-                text: game.title;
-                color: #FFFFFF;
-                font-size: 13px;
-                font-weight: 700;
-                wrap: word-wrap;
+            title_clip := Rectangle {
+                height: 20px;
+                clip:true;
+                background: transparent;
+
+                property <bool> needs_scroll: title_text.preferred-width > self.width;
+                property <length> max_offset: self.width - title_text.preferred-width;
+                property <bool> at_end: false;
+
+                // flip direction ever 2.5 seconds
+                Timer {
+                    interval: 2.5s;
+                    running: root.is_selected && title_clip.needs_scroll;
+                    triggered => {
+                        title_clip.at_end = !title_clip.at_end;
+                    }
+                }
+
+                title_text := Text {
+                    text: game.title;
+                    color: #FFFFFF;
+                    font-size: 14px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                    height: parent.height;
+
+                    // if no scroll is needed, it remains at x=0
+
+                    /*
+                    from 0 - 2.5 => nothing
+                    2.5 => triggerd activates
+                    2.5 - 4 => scroll
+                    4 - 5 => text stays for a second
+                    5 => triggered activates
+                    5 - 6.5 => snaps back to og position
+                    6.5 - 7.5 => waits for another triggered activation
+
+                    generally stays one second on a position because the duration of the anim (1.5) and the timer (2.5) move at the same time, so they overlap (2.5-1.5 = 1)
+                    */
+                    x: (title_clip.needs_scroll && title_clip.at_end) ? title_clip.max_offset : 0px;
+
+                    animate x {
+                        duration: 1.5s;
+                        easing: ease-in-out;
+                    }
+                }
             }
 
+        
+
             Text {
-                text: game.hours + " • " + game.platform;
-                color: #4ADE80;
-                font-size: 11px;
+                text: game.hours;
+                color: #9CA3AF;
+                font-size: 12px;
             }
         }
     }

@@ -94,7 +94,7 @@ int main(void) {
                 // fflush(stdout);
 
                 if (write(fifo_fd, &buttons[i].protocol_codename, 1) < 0) {
-                    handle_error(-1, "Couldn't send button press to FIFO", 3);
+                    handle_error(handle, "Couldn't send button press to FIFO", 3);
                 }
             } 
             // button release: from low(0) to high(1)
@@ -103,7 +103,7 @@ int main(void) {
                 
                 const char lowercase = buttons[i].protocol_codename - 'A' + 'a';
                 if (write(fifo_fd, &lowercase, 1) < 0) {
-                    handle_error(-1, "Couldn't send button release to FIFO", 3);
+                    handle_error(handle, "Couldn't send button release to FIFO", 3);
                 }
             }
 

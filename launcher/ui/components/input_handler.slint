@@ -1,0 +1,34 @@
+export component InputHandler inherits FocusScope {
+    callback input_event(string);
+
+    init => {
+        self.focus();
+    }
+
+    key-pressed(event) => {
+        if (event.repeat) {
+            return accept;
+        }
+        if (event.text == Key.LeftArrow) { root.input_event("L"); return accept; }
+        if (event.text == Key.RightArrow) { root.input_event("R"); return accept; }
+        if (event.text == Key.UpArrow) { root.input_event("U"); return accept; }
+        if (event.text == Key.DownArrow) { root.input_event("D"); return accept; }
+        if (event.text == Key.Return || event.text == "z" || event.text == "a") { root.input_event("A"); return accept; }
+        if (event.text == Key.Escape || event.text == "x" || event.text == "b") { root.input_event("B"); return accept; }
+        if (event.text == "s") { root.input_event("S"); return accept; }
+        if (event.text == "e") { root.input_event("E"); return accept; }
+        return reject;
+    }
+
+    key-released(event) => {
+        if (event.text == Key.LeftArrow) { root.input_event("l"); return accept; }
+        if (event.text == Key.RightArrow) { root.input_event("r"); return accept; }
+        if (event.text == Key.UpArrow) { root.input_event("u"); return accept; }
+        if (event.text == Key.DownArrow) { root.input_event("d"); return accept; }
+        if (event.text == Key.Return || event.text == "z" || event.text == "a") { root.input_event("a"); return accept; }
+        if (event.text == Key.Escape || event.text == "x" || event.text == "b") { root.input_event("b"); return accept; }
+        if (event.text == "s") { root.input_event("s"); return accept; }
+        if (event.text == "e") { root.input_event("e"); return accept; }
+        return reject;
+    }
+}
