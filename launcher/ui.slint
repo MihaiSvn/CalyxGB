@@ -1,0 +1,115 @@
+export component MainWindow inherits Window {
+    width: 800px;
+    height: 480px;
+    background: #0E1210;
+    title: "CalyxGB";
+
+    VerticalLayout {
+        Rectangle {
+            height: 40px;
+            background: #0A0D0B;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                alignment: space-between;
+
+                Text {
+                    text: "CalyxGB";
+                    color: #4ADE80;
+                    font-size: 18px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: "03:37";
+                    color: #9CA3AF;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+
+            // Un singur card de joc centrat
+            Rectangle {
+                width: 220px;
+                height: 270px;
+                border-radius: 12px;
+                background: #1E3A5F;
+                border-width: 3px;
+                border-color: #4ADE80;
+
+                // Bara de jos pentru titlu și ore jucate
+                Rectangle {
+                    y: parent.height - self.height;
+                    width: parent.width;
+                    height: 60px;
+                    border-radius: 10px;
+                    background: #0E1210CC;
+
+                    VerticalLayout {
+                        padding-left: 12px;
+                        alignment: center;
+                        spacing: 2px;
+
+                        Text {
+                            text: "Pokémon Crystal";
+                            color: #FFFFFF;
+                            font-size: 15px;
+                            font-weight: 700;
+                        }
+
+                        Text {
+                            text: "14.5 hrs played";
+                            color: #4ADE80;
+                            font-size: 12px;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Footer (36px fix jos)
+        Rectangle {
+            height: 36px;
+            background: #0A0D0B;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                spacing: 20px;
+                alignment: start;
+
+                Text { text: "[A] Play"; color: #D1D5DB; font-size: 13px; vertical-alignment: center; }
+                Text { text: "[B] Back"; color: #D1D5DB; font-size: 13px; vertical-alignment: center; }
+                Text { text: "[Select] Tech Info"; color: #D1D5DB; font-size: 13px; vertical-alignment: center; }
+                Text { text: "[Start] Menu"; color: #D1D5DB; font-size: 13px; vertical-alignment: center; }
+            }
+        }
+
+
+    }
+
+        // Pune asta chiar înainte de acolada finală `}` din MainWindow
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        // Ca să nu blocheze click-urile către alte elemente, o să-l scoți când termini testarea
+    }
+
+    Rectangle {
+        visible: touch.has-hover;
+        x: touch.mouse-x - 5px;
+        y: touch.mouse-y - 5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: #4ADE80;
+        border-width: 1px;
+        border-color: #FFFFFF;
+    }
+}
