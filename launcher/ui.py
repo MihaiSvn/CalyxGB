@@ -1,8 +1,42 @@
 from pathlib import Path
 import slint
+import threading
 from launcher.db.repository import GameRepository
 from launcher.state import AppState
 from launcher.input.handler import handle_input
+from launcher.runner import launch_game
+from datetime import timedelta
+
+_game_exited = False
+def _run_emulator_thread(game:dict) -> None:
+    #must be global, or else it just created a local _game_exited and the slint timer loses it
+    global _game_exited
+    try:
+        duration_s, rc = launch_game(
+            repo=repo,
+            sha1=game["sha1"],
+            rom_path=Path(game["rom_path"]),
+            log_path=Path("logs/emulator.log"),
+        )
+        print(f"Exited with {rc} after {duration_s}s")
+    except (FileNotFoundError, RuntimeError) as err:
+        print(f"[launcher] {err}")
+    finally:
+        _game_exited = True
+
+def _poll_emulator_exit() -> None:
+    global _game_exited
+    if _game_exited:
+        _game_exited = False
+        state.is_game_running = False
+        sync_ui()
+
+exit_timer = slint.Timer()
+exit_timer.start(
+    slint.TimerMode.Repeated,
+    timedelta(milliseconds=100),
+    _poll_emulator_exit,
+)
 
 def format_playtime(total_seconds: int | float | None) -> str:
     if not total_seconds or total_seconds <= 0:
@@ -23,6 +57,7 @@ def format_playtime(total_seconds: int | float | None) -> str:
     unit = "hr" if hours_str == "1" else "hrs"
     return f"{hours_str} {unit} played"
 
+    
 UI_PATH = Path(__file__).parent / "ui" / "main.slint"
 DEFAULT_BACKGROUND_PATH = Path(__file__).parent / "ui" / "assets" / "default_background.png"
 ui = slint.load_file(str(UI_PATH))
@@ -32,11 +67,26 @@ repo = GameRepository()
 games = repo.get_all_games() 
 state = AppState(games=games)
 
+def sync_ui():
+    window.selected_index = state.selected_index
+
+    if state.pending_launch and not state.is_game_running:
+        game = state.pending_launch
+        state.pending_launch = None
+        state.is_game_running = True
+        threading.Thread(
+            target=_run_emulator_thread,
+            args=(game,),
+            daemon=True,
+        ).start()
+
 def on_input(code:str)->None:
+    if state.is_game_running:
+        return
     handle_input(code,state)
 
     #sync ui with slint
-    window.selected_index = state.selected_index
+    sync_ui()
 
 window.input_event = on_input
 game_items = []
