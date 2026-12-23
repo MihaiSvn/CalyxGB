@@ -36,6 +36,9 @@ class GameRepository:
                     rom_path TEXT UNIQUE NOT NULL,
                     internal_title TEXT,
                     official_name TEXT,
+                    display_title TEXT,
+                    region TEXT,
+                    extra_tags TEXT,
                     has_battery INTEGER DEFAULT 0,
                     cover_path TEXT,
                     screenshot_path TEXT,
@@ -82,21 +85,28 @@ class GameRepository:
                 """
                 INSERT INTO games (
                     sha1, rom_path, internal_title, official_name,
+                    display_title, region, extra_tags,
                     has_battery, cover_path, screenshot_path
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(sha1) DO UPDATE SET
                     rom_path = excluded.rom_path,
                     internal_title = excluded.internal_title,
                     official_name = excluded.official_name,
+                    display_title = excluded.display_title,
+                    region = excluded.region,
+                    extra_tags = excluded.extra_tags,
                     has_battery = excluded.has_battery,
                     cover_path = COALESCE(excluded.cover_path, games.cover_path),
                     screenshot_path = COALESCE(excluded.screenshot_path, games.screenshot_path)
                 """,
                 (
-                    game["sha1"].lower(),
+                    game["sha1"],
                     str(game["rom_path"]),
                     game.get("internal_title"),
                     game.get("official_name"),
+                    game.get("display_title"),
+                    game.get("region"),
+                    game.get("extra_tags"),
                     int(bool(game.get("has_battery", False))),
                     str(game["cover_path"]) if game.get("cover_path") else None,
                     str(game["screenshot_path"]) if game.get("screenshot_path") else None,
