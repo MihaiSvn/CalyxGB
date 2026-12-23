@@ -6,7 +6,9 @@ from launcher.metadata.scanner import scan_folder
 from launcher.runner import launch_game
 
 ROMS_DIR = Path(__file__).resolve().parent.parent / "data" / "roms"
-EMULATOR_CMD = ["sameboy"]  
+LOG_PATH = Path(__file__).resolve().parent.parent / "data" / "logs" / "emulator.log"
+EMULATOR_CMD = ["sameboy"]
+
 
 def ensure_catalog_loaded(repo: GameRepository) -> None:
     """Import the bundled No-Intro DAT into SQLite if the catalog is empty."""
@@ -29,10 +31,13 @@ def main() -> None:
 
     games = repo.get_all_games()
     print(f"\nFound {len(games)} game(s) in library:")
-    for game in games:
+    for idx, game in enumerate(games, start=1):
+        title = game["display_title"] or game["official_name"]
+        region = f" [{game['region']}]" if game["region"] else ""
         print(
-            f" - {game['official_name']} "
-            f"(internal={game['internal_title']}, battery={bool(game['has_battery'])})"
+            f" {idx}. {title}{region} "
+            f"(internal={game['internal_title']}, battery={bool(game['has_battery'])}, "
+            f"played={game['play_count']}x / {game['total_play_time']}s)"
         )
 
     if not games:
@@ -48,14 +53,27 @@ def main() -> None:
         return
 
     selected = games[index]
-    print(f"Launching {selected['official_name']}...")
-    elapsed = launch_game(
-        repo=repo,
-        sha1=selected["sha1"],
-        rom_path=Path(selected["rom_path"]),
-        emulator_cmd=EMULATOR_CMD,
-    )
-    print(f"Session finished. Recorded {elapsed}s.")
+    selected_title = selected["display_title"] or selected["official_name"]
+    print(f"Launching {selected_title}...")
+
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        elapsed, return_code = launch_game(
+            repo=repo,
+            sha1=selected["sha1"],
+            rom_path=Path(selected["rom_path"]),
+            emulator_cmd=EMULATOR_CMD,
+            log_path=LOG_PATH,
+        )
+    except (FileNotFoundError, RuntimeError) as err:
+        print(f"[ERROR] {err}")
+        return
+
+    if return_code != 0:
+        print(f"[WARN] Emulator exited with error code {return_code}. Check {LOG_PATH}")
+
+    print(f"Session finished (exit={return_code}). Recorded {elapsed}s.")
+    
 
     # HERE START UI
 

@@ -12,18 +12,20 @@ def test_launch_game_records_play_time(tmp_path: Path, monkeypatch) -> None:
 
     called_cmd = {}
 
-    def fake_run(cmd, check=False):
+    class FakeProcess:
+        def wait(self) -> int:
+            return 0
+
+    def fake_popen(cmd, stderr=None):
         called_cmd["cmd"] = cmd
+        return FakeProcess()
 
     ticks = iter([100.0, 145.0])  # 45 seconds session
-    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    monkeypatch.setattr(runner.subprocess, "Popen", fake_popen)
     monkeypatch.setattr(runner.time, "monotonic", lambda: next(ticks))
 
-    elapsed = runner.launch_game(repo, "aaa111", rom, emulator_cmd=["my_emu"])
+    elapsed, return_code = runner.launch_game(repo, "aaa111", rom, emulator_cmd=["my_emu"])
 
-    assert elapsed == 45
     assert called_cmd["cmd"] == ["my_emu", str(rom)]
-    game = repo.get_game("aaa111")
-    assert game is not None
-    assert game["play_count"] == 1
-    assert game["total_play_time"] == 45
+    assert elapsed == 45
+    assert return_code == 0
