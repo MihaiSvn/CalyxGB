@@ -29,6 +29,8 @@ def _poll_emulator_exit() -> None:
     if _game_exited:
         _game_exited = False
         state.is_game_running = False
+        state.games = repo.get_recently_played()
+        state.selected_index = 0
         sync_ui()
 
 exit_timer = slint.Timer()
@@ -64,11 +66,44 @@ ui = slint.load_file(str(UI_PATH))
 window = ui.MainWindow()
 
 repo = GameRepository()
-games = repo.get_all_games() 
+games = repo.get_recently_played() 
 state = AppState(games=games)
 
 def sync_ui():
     window.selected_index = state.selected_index
+    game_items = []
+    for game in state.games:
+        cover_path = Path(game["cover_path"]) if game.get("cover_path") else None
+
+        screenshot_path = Path(game["screenshot_path"]) if game.get("screenshot_path") else None
+        
+        if cover_path and cover_path.exists():
+            cover_img = slint.Image.load_from_path(str(cover_path))
+        else:
+            cover_img = slint.Image()
+
+        if screenshot_path and screenshot_path.exists():
+            screenshot_image = slint.Image.load_from_path(str(screenshot_path))
+            has_ss = True
+        elif DEFAULT_BACKGROUND_PATH.exists():
+            screenshot_image = slint.Image.load_from_path(str(DEFAULT_BACKGROUND_PATH))
+            has_ss = False
+        else:
+            screenshot_image = slint.Image()
+            has_ss = False
+
+        game_items.append(
+            ui.GameItem(
+                title=game["display_title"],
+                hours=format_playtime(game.get("total_play_time")),
+                cover=cover_img,
+                screenshot = screenshot_image,
+                has_screenshot = has_ss,
+                cover_color=slint.Color("#1E3A5F"),
+            )
+        )
+
+    window.games = slint.ListModel(game_items)
 
     if state.pending_launch and not state.is_game_running:
         game = state.pending_launch
@@ -89,37 +124,6 @@ def on_input(code:str)->None:
     sync_ui()
 
 window.input_event = on_input
-game_items = []
-for game in games:
-    cover_path = Path(game["cover_path"]) if game.get("cover_path") else None
 
-    screenshot_path = Path(game["screenshot_path"]) if game.get("screenshot_path") else None
-    
-    if cover_path and cover_path.exists():
-        cover_img = slint.Image.load_from_path(str(cover_path))
-    else:
-        cover_img = slint.Image()
-
-    if screenshot_path and screenshot_path.exists():
-        screenshot_image = slint.Image.load_from_path(str(screenshot_path))
-        has_ss = True
-    elif DEFAULT_BACKGROUND_PATH.exists():
-        screenshot_image = slint.Image.load_from_path(str(DEFAULT_BACKGROUND_PATH))
-        has_ss = False
-    else:
-        screenshot_image = slint.Image()
-        has_ss = False
-
-    game_items.append(
-        ui.GameItem(
-            title=game["display_title"],
-            hours=format_playtime(game.get("total_play_time")),
-            cover=cover_img,
-            screenshot = screenshot_image,
-            has_screenshot = has_ss,
-            cover_color=slint.Color("#1E3A5F"),
-        )
-    )
-
-window.games = slint.ListModel(game_items)
+sync_ui()
 window.run()
