@@ -141,7 +141,20 @@ class GameRepository:
                 """
             ).fetchall() #coalsece = first one which isnt null
         return [dict(row) for row in rows]
-
+    def get_recently_played(self, limit: int = 10) -> list[dict]:
+        """Return games ordered by most recently played, excluding unplayed ones."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM games
+                WHERE last_played IS NOT NULL
+                ORDER BY last_played DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+    
     def delete_game(self, sha1: str) -> None:
         """Remove a game entry from the library by SHA-1."""
         with self._connect() as conn:

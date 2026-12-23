@@ -23,6 +23,7 @@ hardware/boilerplates/gpio_hardware/led_blink
 hardware/boilerplates/gpio_hardware/button_poll
 
 data/roms/*.gb
+data/roms/*.sav
 data/covers/*.png
 data/screenshots/*.png
 data/library.db
