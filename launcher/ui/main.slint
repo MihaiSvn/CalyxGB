@@ -1,0 +1,177 @@
+
+import { GameItem } from "models.slint";
+import { GameCard } from "components/game_card.slint";
+import { Header } from "components/header.slint";
+import { Footer } from "components/footer.slint";
+export component MainWindow inherits Window {
+    width: 800px;
+    height: 480px;
+    background: #0E1210;
+    title: "CalyxGB";
+
+    //data that comes from python
+
+    // in property <[GameItem]> games;
+
+    in property <[GameItem]> games: [
+        {
+            title: "Pokémon Crystal",
+            platform: "GBC",
+            hours: "14.5 hrs",
+            cover: @image-url("assets/default_background.png"),
+            screenshot: @image-url("assets/default_background.png"),
+            has_screenshot: false,
+            cover_color: #1E3A5F,
+        },
+        {
+            title: "Link's Awakening DX",
+            platform: "GBC",
+            hours: "8.2 hrs",
+            cover: @image-url("assets/default_background.png"),
+            screenshot: @image-url("assets/default_background.png"),
+            has_screenshot: true,
+            cover_color: #2E4A36,
+        },
+        {
+            title: "Metroid II",
+            platform: "DMG",
+            hours: "6.4 hrs",
+            cover: @image-url("assets/default_background.png"),
+            screenshot: @image-url("assets/default_background.png"),
+            has_screenshot: false,
+            cover_color: #4A2C2A,
+        },
+        {
+            title: "Kirby's Dream Land",
+            platform: "DMG",
+            hours: "3.1 hrs",
+            cover: @image-url("assets/default_background.png"),
+            screenshot: @image-url("assets/default_background.png"),
+            has_screenshot: true,
+            cover_color: #4A3A4E,
+        },
+    ];
+
+    in-out property <int> selected_index: 0;
+
+    // if the struct contains game screenshot
+    if root.games.length > 0 && root.games[root.selected_index].has_screenshot: Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: transparent;
+
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.games[root.selected_index].screenshot;
+            image-fit: cover;
+            opacity: 0.15;
+        }
+
+        Image {
+            width: parent.width * 0.9;
+            height: parent.height * 0.9;
+            source: root.games[root.selected_index].screenshot;
+            image-fit: contain;
+            opacity: 0.35;
+            image-rendering: pixelated;
+        }
+    }
+
+    // else, use default background
+    if root.games.length > 0 && !root.games[root.selected_index].has_screenshot: Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.games[root.selected_index].screenshot;
+        image-fit: cover;
+        opacity: 0.70;
+    }
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: #0E1210B3;
+    }
+
+    //the screen in general
+    VerticalLayout {
+        //header
+        Header {}
+
+        //main screen
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+
+            VerticalLayout {
+                padding-top: 16px;
+
+                // bar above carousel that contains text
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: transparent;
+
+                    HorizontalLayout {
+                        padding-left: 24px;
+                        alignment: start; 
+
+                        Text {
+                            text: "Recently Played";
+                            color: #FFFFFF;
+                            font-size: 23px;
+                            font-weight: 600;
+                            vertical-alignment: center; 
+                        }
+                    }
+                }
+
+                // the box containing the carousel
+
+                Flickable {
+                    width: parent.width;
+
+                    carousel := HorizontalLayout {
+                        padding: 24px;
+                        spacing: 20px;
+                        alignment: start;
+
+                        for game[i] in root.games: GameCard {
+                            game: game;
+                            is_selected: i == root.selected_index;
+                            y: (parent.height - self.height) / 2;
+
+                            clicked => {
+                                root.selected_index = i;
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: transparent;
+                }
+            }
+        }
+
+        // Footer
+        Footer {}
+    }
+
+    // touch := TouchArea {
+    //     width: 100%;
+    //     height: 100%;
+    // }
+
+    // Rectangle {
+    //     visible: touch.has-hover;
+    //     x: touch.mouse-x - 5px;
+    //     y: touch.mouse-y - 5px;
+    //     width: 10px;
+    //     height: 10px;
+    //     border-radius: 5px;
+    //     background: #4ADE80;
+    //     border-width: 1px;
+    //     border-color: #FFFFFF;
+    // }
+}

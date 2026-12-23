@@ -1,0 +1,57 @@
+import { GameItem } from "../models.slint";
+export component GameCard inherits Rectangle {
+    in-out property <bool> is_selected: false;
+    in property <GameItem> game;
+    callback clicked();
+
+    width: is_selected ? 250px : 200px;
+    height: is_selected ? 250px : 200px;
+    border-radius: 12px;
+    clip:true;
+    background: game.cover-color;
+    border-width: is_selected == true ? 3px : 1px;
+    border-color: is_selected == true ? #4ADE80 : #1F2937;
+    
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: game.cover;
+        image-fit: contain;
+    }
+
+    // LOWER BAR WITH INFO IF CARD SELECTED
+    if is_selected == true: Rectangle {
+        y: parent.height - self.height;
+        width: parent.width;
+        height: 60px;
+        border-radius: 10px;
+        background: #0E1210CC;
+
+        VerticalLayout {
+            padding-left: 12px;
+            alignment: center;
+            spacing: 2px;
+
+            Text {
+                text: game.title;
+                color: #FFFFFF;
+                font-size: 13px;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: game.hours + " • " + game.platform;
+                color: #4ADE80;
+                font-size: 11px;
+            }
+        }
+    }
+
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
