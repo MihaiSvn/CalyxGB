@@ -1,0 +1,198 @@
+import { FolderIcon, FileIcon, CloseIcon } from "../icons.slint";
+
+export component AddGameDialog inherits Rectangle {
+    callback close();
+    callback choose-files();
+    callback choose-directory();
+
+    // index for navigation with gamepad/keyboard (0 = Choose files, 1 = Choose directory)
+    in-out property <int> selected-button: 0;
+
+    width: 100%;
+    height: 100%;
+    background: #00000099;
+
+    // clicks outside the dialog close the window
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    Rectangle {
+        width: 520px;
+        height: 250px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: #17281f;
+        border-radius: 16px;
+        border-width: 2px;
+        border-color: #547360;
+
+        // dont let clicks inside the dialog close the window
+        TouchArea {}
+
+        VerticalLayout {
+            padding: 28px;
+            spacing: 14px;
+
+            // Header
+            HorizontalLayout {
+                alignment: space-between;
+                spacing: 16px;
+
+                VerticalLayout {
+                    spacing: 6px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+
+                        // green folder icon
+                        VerticalLayout {
+                            alignment: center;
+                            FolderIcon {
+                                icon-color: #4ade80;
+                                width: 16px;
+                                height: 14px;
+                            }
+                        }
+
+                        Text {
+                            text: "LOCAL LIBRARY";
+                            color: #4ade80;
+                            font-size: 12px;
+                            font-weight: 700;
+                            letter-spacing: 1.2px;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Text {
+                        text: "Add Game / Directory";
+                        color: #ffffff;
+                        font-size: 28px;
+                        font-weight: 700;
+                    }
+                }
+
+                // Close Button
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 8px;
+                    background: close-ta.has-hover ? #233329 : #1a261f;
+                    border-width: 1px;
+                    border-color: #344a3c;
+
+                    CloseIcon {
+                        icon-color: #d1dad4;
+                        width: 14px;
+                        height: 14px;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                    }
+
+                    close-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.close(); }
+                    }
+                }
+            }
+
+            Rectangle { vertical-stretch: 1; }
+
+            // Description text
+            Text {
+                text: "Choose Game Boy ROM files (.gb), or a folder to scan. Files stay on this device and are saved to your local library.";
+                color: #b5c4ba;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+
+            Rectangle { vertical-stretch: 1; }
+
+            // row with the two buttons
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+
+                // choose file button
+                Rectangle {
+                    height: 42px;
+                    border-radius: 8px;
+                    background: (files-ta.has-hover || root.selected-button == 0) ? #65ea96 : #4ade80;
+                    border-width: root.selected-button == 0 ? 2px : 0px;
+                    border-color: #bbf7d0;
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 18px;
+                        spacing: 8px;
+                        alignment: center;
+
+                        // file icon
+                        VerticalLayout {
+                            alignment: center;
+                            FileIcon {
+                                icon-color: #0b1610;
+                                width: 14px;
+                                height: 16px;
+                            }
+                        }
+
+                        Text {
+                            text: "Choose files";
+                            color: #0b1610;
+                            font-size: 14px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    files-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.choose-files(); }
+                    }
+                }
+
+                // choose directory button
+                Rectangle {
+                    height: 42px;
+                    border-radius: 8px;
+                    background: (dir-ta.has-hover || root.selected-button == 1) ? #233329 : #1a261f;
+                    border-width: root.selected-button == 1 ? 2px : 1px;
+                    border-color: root.selected-button == 1 ? #4ade80 : #344a3c;
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 18px;
+                        spacing: 8px;
+                        alignment: center;
+
+                        // folder icon
+                        VerticalLayout {
+                            alignment: center;
+                            FolderIcon {
+                                icon-color: #ffffff;
+                                width: 16px;
+                                height: 14px;
+                            }
+                        }
+
+                        Text {
+                            text: "Choose directory";
+                            color: #ffffff;
+                            font-size: 14px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    dir-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.choose-directory(); }
+                    }
+                }
+            }
+        }
+    }
+}

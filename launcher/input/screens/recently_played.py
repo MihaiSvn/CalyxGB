@@ -1,4 +1,4 @@
-from launcher.runner import launch_game
+from launcher.state import Screen
 
 def handle_recently_played(code:str, state):
     if code == "L":
@@ -14,4 +14,12 @@ def handle_recently_played(code:str, state):
         state.pending_launch = state.games[state.selected_index]
     elif code == "D":
         print(f"Moving to full list screen (WIP)")
+    elif code == "U":
+        print(f"Opening up add game dialog")
+        state.previous_state_index = state.selected_index
+        state.dialog_index = 0
+        state.current_screen = Screen.ADD_GAMES_MENU
+        state.previous_screen = Screen.RECENTLY_PLAYED
+
+
 

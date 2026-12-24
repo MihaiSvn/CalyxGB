@@ -4,11 +4,20 @@ import { GameCard } from "components/game_card.slint";
 import { Header } from "components/header.slint";
 import { Footer } from "components/footer.slint";
 import { InputHandler } from "components/input_handler.slint";
+import { AddGameDialog } from "components/add_game_dialog.slint";
 export component MainWindow inherits Window {
     width: 800px;
     height: 480px;
     background: #0E1210;
     title: "CalyxGB";
+
+    in-out property <bool> show-add-dialog: false;
+    in-out property <int> add-dialog-selected: 0;
+    //callback functions for add_game_dialog
+    callback close-add-dialog();
+    callback choose-files-clicked();
+    callback choose-directory-clicked();
+
 
     //data that comes from python
 
@@ -163,6 +172,13 @@ export component MainWindow inherits Window {
 
         // Footer
         Footer {}
+    }
+
+    if root.show-add-dialog: AddGameDialog {
+        selected-button: root.add-dialog-selected;
+        close => { root.close-add-dialog(); }
+        choose-files => { root.choose-files-clicked(); }
+        choose-directory => { root.choose-directory-clicked(); }
     }
 
     // touch := TouchArea {

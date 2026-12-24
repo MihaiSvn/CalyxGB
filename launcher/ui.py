@@ -2,10 +2,12 @@ from pathlib import Path
 import slint
 import threading
 from launcher.db.repository import GameRepository
-from launcher.state import AppState
+from launcher.state import AppState, Screen
 from launcher.input.handler import handle_input
 from launcher.runner import launch_game
 from datetime import timedelta
+from launcher.file_picker import pick_rom_files,pick_rom_directory
+from launcher.metadata.scanner import scan_file,scan_folder
 
 _game_exited = False
 def _run_emulator_thread(game:dict) -> None:
@@ -66,11 +68,13 @@ ui = slint.load_file(str(UI_PATH))
 window = ui.MainWindow()
 
 repo = GameRepository()
-games = repo.get_recently_played() 
+games = repo.get_all_games() 
 state = AppState(games=games)
 
 def sync_ui():
     window.selected_index = state.selected_index
+    window.add_dialog_selected = state.dialog_index
+    window.show_add_dialog = True if state.current_screen == Screen.ADD_GAMES_MENU else False
     game_items = []
     for game in state.games:
         cover_path = Path(game["cover_path"]) if game.get("cover_path") else None
@@ -115,10 +119,46 @@ def sync_ui():
             daemon=True,
         ).start()
 
+def run_pick_files() -> None:
+    files = pick_rom_files()
+    if files:
+        for f in files:
+            scan_file(f, repo)
+        state.current_screen = state.previous_screen
+        state.dialog_index = 0
+        state.games = repo.get_all_games()
+        sync_ui()
+
+def run_pick_directory() -> None:
+    folder = pick_rom_directory()
+    if folder:
+        scan_folder(folder, repo)
+        state.current_screen = state.previous_screen
+        state.dialog_index = 0
+        state.games = repo.get_all_games()
+        sync_ui()
+
+def close_add_dialog() -> None:
+    state.current_screen = state.previous_screen
+    state.selected_index = 0
+    window.show_add_dialog = False
+    sync_ui()
+
+window.choose_files_clicked = run_pick_files
+window.choose_directory_clicked = run_pick_directory
+window.close_add_dialog = close_add_dialog
+
 def on_input(code:str)->None:
     if state.is_game_running:
         return
     handle_input(code,state)
+
+    if state.pending_action == "pick_files":
+        state.pending_action = None
+        run_pick_files()
+    elif state.pending_action == "pick_dir":
+        state.pending_action = None
+        run_pick_directory()
 
     #sync ui with slint
     sync_ui()
