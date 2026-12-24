@@ -1,8 +1,9 @@
 from launcher.state import AppState, Screen
 from launcher.input.screens.recently_played import handle_recently_played
-
+from launcher.input.screens.add_games import handle_add_games
 SCREEN_HANDLERS = {
     Screen.RECENTLY_PLAYED: handle_recently_played,
+    Screen.ADD_GAMES_MENU: handle_add_games,
     #to add next screens
 }
 

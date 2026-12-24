@@ -1,0 +1,34 @@
+// ui/icons.slint
+export component FolderIcon inherits Path {
+    in property <brush> icon-color: #ffffff;
+    width: 16px;
+    height: 14px;
+    commands: "M1 3 C1 1.9 1.9 1 3 1 L6.5 1 L8.5 3 L13 3 C14.1 3 15 3.9 15 5 L15 11 C15 12.1 14.1 13 13 13 L3 13 C1.9 13 1 12.1 1 11 Z";
+    stroke: root.icon-color;
+    stroke-width: 1.5px;
+    viewbox-width: 16;
+    viewbox-height: 14;
+}
+
+export component FileIcon inherits Path {
+    in property <brush> icon-color: #0d1912;
+    width: 13px;
+    height: 15px;
+    commands: "M2 1 L9 1 L13 5 L13 15 L2 15 Z M9 1 L9 5 L13 5";
+    stroke: root.icon-color;
+    stroke-width: 1.5px;
+    viewbox-width: 15;
+    viewbox-height: 16;
+}
+
+export component CloseIcon inherits Path {
+    in property <brush> icon-color: #c4d0c8;
+    width: 12px;
+    height: 12px;
+    commands: "M2 2 L10 10 M10 2 L2 10";
+    stroke: root.icon-color;
+    stroke-width: 1.6px;
+    stroke-line-cap: round;
+    viewbox-width: 12;
+    viewbox-height: 12;
+}
