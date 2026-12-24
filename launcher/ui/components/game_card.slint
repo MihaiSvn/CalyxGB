@@ -19,8 +19,7 @@ export component GameCard inherits Rectangle {
     animate width, height {
         duration: 150ms;
         easing: ease-out;
-    }
-    
+    }  
     Image {
         width: parent.width;
         height: parent.height;
@@ -100,6 +99,27 @@ export component GameCard inherits Rectangle {
         }
     }
 
+    // badge for new games
+    if root.game.is-new: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: 18px;
+        background: #1a3a28E6;
+        border-width: 1px;
+        border-color: #4ade8055;
+
+        Text {
+            text: "NEW TO LIBRARY";
+            color: #4ade80;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+  
 
     TouchArea {
         clicked => {

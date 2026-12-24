@@ -21,7 +21,7 @@ export component MainWindow inherits Window {
 
     //data that comes from python
 
-    // in property <[GameItem]> games;
+    in property <[GameItem]> games;
 
     callback input_event(string);
     InputHandler {
@@ -33,40 +33,47 @@ export component MainWindow inherits Window {
         }
     }
     
-    in property <[GameItem]> games: [
-        {
-            title: "Pokémon Crystal",
-            hours: "14.5 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: false,
-            cover_color: #1E3A5F,
-        },
-        {
-            title: "Link's Awakening DX",
-            hours: "8.2 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: true,
-            cover_color: #2E4A36,
-        },
-        {
-            title: "Metroid II",
-            hours: "6.4 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: false,
-            cover_color: #4A2C2A,
-        },
-        {
-            title: "Kirby's Dream Land",
-            hours: "3.1 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: true,
-            cover_color: #4A3A4E,
-        },
-    ];
+    // in property <[GameItem]> games: [
+    //     {
+    //         title: "Pokémon Crystal",
+    //         hours: "14.5 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: false,
+    //         cover_color: #1E3A5F,
+    //         is_new: false,
+    //     },
+    //     {
+    //         title: "Link's Awakening DX",
+    //         hours: "8.2 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: true,
+    //         cover_color: #2E4A36,
+    //         is_new: false,
+
+    //     },
+    //     {
+    //         title: "Metroid II",
+    //         hours: "6.4 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: false,
+    //         cover_color: #4A2C2A,
+    //         is_new: false,
+
+    //     },
+    //     {
+    //         title: "Kirby's Dream Land",
+    //         hours: "3.1 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: true,
+    //         cover_color: #4A3A4E,
+    //         is_new: false,
+
+    //     },
+    // ];
 
     in-out property <int> selected_index: 0;
 

@@ -68,7 +68,7 @@ ui = slint.load_file(str(UI_PATH))
 window = ui.MainWindow()
 
 repo = GameRepository()
-games = repo.get_all_games() 
+games = repo.get_recently_played() 
 state = AppState(games=games)
 
 def sync_ui():
@@ -104,6 +104,7 @@ def sync_ui():
                 screenshot = screenshot_image,
                 has_screenshot = has_ss,
                 cover_color=slint.Color("#1E3A5F"),
+                is_new= game["play_count"] == 0,
             )
         )
 
@@ -126,7 +127,8 @@ def run_pick_files() -> None:
             scan_file(f, repo)
         state.current_screen = state.previous_screen
         state.dialog_index = 0
-        state.games = repo.get_all_games()
+        state.selected_index = 0
+        state.games = repo.get_recently_played()
         sync_ui()
 
 def run_pick_directory() -> None:
@@ -135,12 +137,13 @@ def run_pick_directory() -> None:
         scan_folder(folder, repo)
         state.current_screen = state.previous_screen
         state.dialog_index = 0
-        state.games = repo.get_all_games()
+        state.games = repo.get_recently_played()
+        state.selected_index = 0
         sync_ui()
 
 def close_add_dialog() -> None:
     state.current_screen = state.previous_screen
-    state.selected_index = 0
+    state.selected_index = state.previous_state_index
     window.show_add_dialog = False
     sync_ui()
 
@@ -159,6 +162,9 @@ def on_input(code:str)->None:
     elif state.pending_action == "pick_dir":
         state.pending_action = None
         run_pick_directory()
+    elif state.pending_action == "close_dialog":
+        state.pending_action = None
+        close_add_dialog()
 
     #sync ui with slint
     sync_ui()

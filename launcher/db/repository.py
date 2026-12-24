@@ -43,6 +43,7 @@ class GameRepository:
                     cover_path TEXT,
                     screenshot_path TEXT,
                     last_played INTEGER,
+                    added_at INTEGER,
                     play_count INTEGER DEFAULT 0,
                     total_play_time INTEGER DEFAULT 0
                 )
@@ -80,14 +81,15 @@ class GameRepository:
 
     def upsert_game(self, game: dict) -> None:
         """Insert a new game or update metadata for an existing SHA-1."""
+        now = int(time.time())
         with self._connect() as conn:
             conn.execute(
                 """
                 INSERT INTO games (
                     sha1, rom_path, internal_title, official_name,
                     display_title, region, extra_tags,
-                    has_battery, cover_path, screenshot_path
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    has_battery, cover_path, screenshot_path, added_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(sha1) DO UPDATE SET
                     rom_path = excluded.rom_path,
                     internal_title = excluded.internal_title,
@@ -110,6 +112,7 @@ class GameRepository:
                     int(bool(game.get("has_battery", False))),
                     str(game["cover_path"]) if game.get("cover_path") else None,
                     str(game["screenshot_path"]) if game.get("screenshot_path") else None,
+                    now,
                 ),
             )
 
@@ -147,8 +150,8 @@ class GameRepository:
             rows = conn.execute(
                 """
                 SELECT * FROM games
-                WHERE last_played IS NOT NULL
-                ORDER BY last_played DESC
+                WHERE last_played IS NOT NULL OR added_at IS NOT NULL
+                ORDER BY COALESCE(last_played, added_at) DESC
                 LIMIT ?
                 """,
                 (limit,),
