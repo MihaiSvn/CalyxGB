@@ -1,0 +1,247 @@
+import { ScrollView } from "std-widgets.slint";
+import { File } from "../models.slint";
+import { FileBrowserRow } from "file_browser_row.slint";
+import { FolderIcon } from "../icons.slint";
+import { CloseButton } from "close_button.slint";
+import { ControlHint } from "control_hint.slint";
+
+export component FileBrowser inherits Rectangle {
+    in property <string> current_path;
+    in property <[File]> files;
+    in property <[File]> directories;
+    in property <int> selected_index: 0;
+    in property <bool> show_all_files: false;
+
+    callback item_selected(int);
+    callback scan_folder();
+    callback close();
+    callback toggle_filter();
+
+    // Semi-transparent backdrop over the launcher
+    background: #000000aa;
+
+    //close if touched outside
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    modal := Rectangle {
+        width: 740px;
+        height: 432px;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        background: #0e1210f2;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: #263d30;
+        clip: true;
+
+        TouchArea {}
+        
+        VerticalLayout {
+            padding: 18px;
+            spacing: 12px;
+
+            // 1. HEADER
+            VerticalLayout {
+                spacing: 8px;
+
+                HorizontalLayout {
+                    alignment: space-between;
+
+                    VerticalLayout {
+                        spacing: 2px;
+
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 6px;
+
+                            FolderIcon {
+                                icon-color: #4ade80;
+                                width: 14px;
+                                height: 12px;
+                                y: (parent.height - self.height) / 2;
+                            }
+
+                            Text {
+                                text: "LOCAL LIBRARY";
+                                color: #4ade80;
+                                font-size: 11px;
+                                font-weight: 700;
+                                letter-spacing: 1px;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Text {
+                            text: "Add ROM / Folder";
+                            color: #ffffff;
+                            font-size: 22px;
+                            font-weight: 700;
+                        }
+                    }
+
+                    // Close button
+                    CloseButton {
+                        is_selected: root.selected_index == -1;
+                        clicked => {root.close()}
+                    }
+                }
+
+                // Current path bar + ROMs / All toggle
+                Rectangle {
+                    height: 38px;
+                    border-radius: 8px;
+                    background: #131c17;
+                    border-width: 1px;
+                    border-color: #263d30;
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 6px;
+                        spacing: 8px;
+                        alignment: space-between;
+
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            horizontal-stretch: 1;
+
+                            FolderIcon {
+                                icon-color: #86a393;
+                                width: 14px;
+                                height: 12px;
+                                y: (parent.height - self.height) / 2;
+                            }
+
+                            Text {
+                                text: root.current_path;
+                                color: #d1fae5;
+                                font-size: 13px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                            }
+                        }
+
+                        // Segmented toggle: ROMs | All
+                        Rectangle {
+                            width: 102px;
+                            height: 26px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 6px;
+                            background: #0e1210;
+                            border-width: 1px;
+                            border-color: #263d30;
+
+                            HorizontalLayout {
+                                padding: 2px;
+                                spacing: 2px;
+
+                                Rectangle {
+                                    border-radius: 4px;
+                                    background: !root.show_all_files ? #4ade80 : transparent;
+                                    horizontal-stretch: 1;
+
+                                    Text {
+                                        text: "ROMs";
+                                        color: !root.show_all_files ? #0e1210 : #86a393;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                Rectangle {
+                                    border-radius: 4px;
+                                    background: root.show_all_files ? #4ade80 : transparent;
+                                    horizontal-stretch: 1;
+
+                                    Text {
+                                        text: "All";
+                                        color: root.show_all_files ? #0e1210 : #86a393;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.toggle_filter(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. SCROLLABLE LIST BODY
+            Rectangle {
+                vertical-stretch: 1;
+                border-radius: 10px;
+                background: #0a0e0c;
+                border-width: 1px;
+                border-color: #1f3328;
+                clip: true;
+                
+                ScrollView {
+
+                    property <length> row_stride: 44px;
+                    property <length> max_scroll: max(0px, self.content-height - self.height);
+
+                    property <length> target_y: root.selected_index < 0
+                        ? 0px
+                        : -clamp(
+                            root.selected_index * row_stride - (self.height / 2) + (row_stride / 2),
+                            0px,
+                            max_scroll
+                        );
+
+                    content-y: target_y;
+                    animate content-y { duration: 120ms; easing: ease-out; }
+
+                    VerticalLayout {
+                        padding: 6px;
+                        spacing: 4px;
+                        alignment: start;
+
+                        for directory[idx] in root.directories: FileBrowserRow {
+                            file: directory;
+                            is_selected: idx == root.selected_index;
+                            selected => {
+                                root.item_selected(idx);
+                            }
+                        }
+                        for file[idx] in root.files: FileBrowserRow {
+                            file: file;
+                            is_selected: (idx + root.directories.length) == root.selected_index;
+                            selected => {
+                                root.item_selected(idx + root.directories.length);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. FOOTER (Console Mode)
+            HorizontalLayout {
+                alignment: space-between;
+                height: 28px;
+
+                HorizontalLayout {
+                    spacing: 16px;
+                    alignment: start;
+
+                    ControlHint { key_label: "A"; action_label: "Open / Select"; accent: true; }
+                    ControlHint { key_label: "B"; action_label: "Back"; }
+                    ControlHint { key_label: "Start"; action_label: "Scan Folder"; accent: true; is_pill: true; }
+                }
+
+                ControlHint { key_label: "Select"; action_label: "Cancel"; is_pill: true; }
+            }
+        }
+    }
+}

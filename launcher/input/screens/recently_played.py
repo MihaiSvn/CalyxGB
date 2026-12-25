@@ -18,7 +18,7 @@ def handle_recently_played(code:str, state):
         print(f"Opening up add game dialog")
         state.previous_state_index = state.selected_index
         state.dialog_index = 0
-        state.current_screen = Screen.ADD_GAMES_MENU
+        state.current_screen = Screen.FILE_BROWSER
         state.previous_screen = Screen.RECENTLY_PLAYED
 
 
