@@ -51,11 +51,11 @@ def test_scan_folder_fetches_media_once_and_skips_existing(
 
     def fake_cover(name: str) -> bytes:
         calls["cover"] += 1
-        return b"png-cover"
+        return b"\x89PNG\r\n\x1a\nfake-cover"
 
     def fake_shot(name: str) -> bytes:
         calls["shot"] += 1
-        return b"png-shot"
+        return b"\x89PNG\r\n\x1a\nfake-shot"
 
     monkeypatch.setattr(scanner, "COVERS_DIR", covers_dir)
     monkeypatch.setattr(scanner, "SCREENSHOTS_DIR", shots_dir)
