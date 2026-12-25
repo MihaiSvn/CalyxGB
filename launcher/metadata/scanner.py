@@ -1,9 +1,10 @@
 from pathlib import Path
 
-from ..roms.hasher import compute_sha1
-from .media import fetch_cover_bytes,fetch_screenshot_bytes,save_image, COVERS_DIR, SCREENSHOTS_DIR
+from ..utils.sha1_hasher import compute_sha1
+from .media import fetch_cover_bytes,fetch_screenshot_bytes, COVERS_DIR, SCREENSHOTS_DIR
 from launcher.db.repository import GameRepository
 from launcher.roms.parser import parse_rom_header, InvalidRomError
+from launcher.utils.save_image_to_destination import save_image
 
 import re
 

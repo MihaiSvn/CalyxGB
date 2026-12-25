@@ -1,6 +1,10 @@
 def handle_add_games(code:str, state):
     if code == "L" or code == "R":
         state.dialog_index = 1 - state.dialog_index
+    elif code == "U":
+        state.dialog_index = -1 #hover over close button
+    elif code == "D":
+        state.dialog_index = 0
     elif code == "B":
         state.dialog_index = 0
         state.current_screen = state.previous_screen
@@ -10,5 +14,7 @@ def handle_add_games(code:str, state):
     elif code == "A":
         if state.dialog_index==0:
             state.pending_action = "pick_files"
-        else:
+        elif state.dialog_index==1:
             state.pending_action = "pick_dir"
+        elif state.dialog_index==-1:
+            state.pending_action = "close_dialog"

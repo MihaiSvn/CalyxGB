@@ -1,11 +1,12 @@
 from enum import Enum, auto
-
+from pathlib import Path
+from launcher.file import list_dir_entries
 class Screen(Enum):
     RECENTLY_PLAYED = auto()
     FULL_LIBRARY = auto()
     TECH_INFO = auto()
     SETTINGS_MENU = auto()
-    ADD_GAMES_MENU = auto()
+    FILE_BROWSER = auto()
 
 class AppState:
     def __init__(self, games: list[dict] | None = None) -> None:
@@ -18,5 +19,34 @@ class AppState:
         self.pending_launch: dict | None = None
         self.previous_state_index = 0
         self.previous_screen = Screen.RECENTLY_PLAYED
-        self.pending_action: str | None = None # "pick_files" or "pick_dir"
+        self.pending_action: str | None = None # "close_dialog" or "scan_file_or_switch_directory" or "scan_directory" or "refresh_directory"
         self.dialog_index = 0
+
+class FileBrowserState:
+    def __init__(self,
+                 current_path: Path = Path.home(),
+                 extensions: tuple[str, ...] | None = None
+                 )->None:
+        self.current_path = current_path
+        self.extensions = extensions
+        self.selected_index: int = 0
+        self.show_all: bool = False
+        self.folders_list: list[Path] = []
+        self.files_list: list[Path] = []
+
+        folders_list, files_list = list_dir_entries(current_path,allowed_extensions=extensions)
+        self.files_list = files_list.copy()
+        self.folders_list = folders_list.copy()
+
+    def load(self) -> None:
+        ext = None if self.show_all else self.extensions
+        folders_list, files_list = list_dir_entries(self.current_path, allowed_extensions=ext)
+        self.folders_list = folders_list
+        self.files_list = files_list
+
+    def reset(self):
+        self.selected_index = 0
+        self.current_path = Path.home()
+        self.show_all = False
+    
+        self.load()

@@ -2,12 +2,13 @@ from pathlib import Path
 import slint
 import threading
 from launcher.db.repository import GameRepository
-from launcher.state import AppState, Screen
+from launcher.state import AppState, Screen, FileBrowserState
 from launcher.input.handler import handle_input
 from launcher.runner import launch_game
 from datetime import timedelta
 from launcher.file_picker import pick_rom_files,pick_rom_directory
 from launcher.metadata.scanner import scan_file,scan_folder
+from launcher.file import list_dir_entries
 
 _game_exited = False
 def _run_emulator_thread(game:dict) -> None:
@@ -68,13 +69,36 @@ ui = slint.load_file(str(UI_PATH))
 window = ui.MainWindow()
 
 repo = GameRepository()
-games = repo.get_all_games() 
+games = repo.get_recently_played() 
 state = AppState(games=games)
+browser_state = FileBrowserState(extensions=(".gb",))
+
+def _to_file_item(p: Path, is_dir: bool):
+    size_str = "DIR" if is_dir else f"{p.stat().st_size // 1024} KB"
+    return ui.File(
+        name=p.name,
+        size=size_str,
+        path=str(p),
+        is_directory=is_dir,
+    )
 
 def sync_ui():
     window.selected_index = state.selected_index
-    window.add_dialog_selected = state.dialog_index
-    window.show_add_dialog = True if state.current_screen == Screen.ADD_GAMES_MENU else False
+    # window.add_dialog_selected = state.dialog_index
+    window.show_file_browser = state.current_screen == Screen.FILE_BROWSER
+
+    window.directories_list = slint.ListModel(
+        [_to_file_item(p, True) for p in browser_state.folders_list]
+    )
+    window.files_list = slint.ListModel(
+        [_to_file_item(p, False) for p in browser_state.files_list]
+    )
+
+    window.current_path = str(browser_state.current_path)
+    window.browser_index = browser_state.selected_index
+    window.show_all_files = browser_state.show_all
+
+    # window.show_add_dialog = True if state.current_screen == Screen.ADD_GAMES_MENU else False
     game_items = []
     for game in state.games:
         cover_path = Path(game["cover_path"]) if game.get("cover_path") else None
@@ -104,6 +128,7 @@ def sync_ui():
                 screenshot = screenshot_image,
                 has_screenshot = has_ss,
                 cover_color=slint.Color("#1E3A5F"),
+                is_new= game["play_count"] == 0,
             )
         )
 
@@ -119,48 +144,62 @@ def sync_ui():
             daemon=True,
         ).start()
 
-def run_pick_files() -> None:
-    files = pick_rom_files()
-    if files:
-        for f in files:
-            scan_file(f, repo)
-        state.current_screen = state.previous_screen
-        state.dialog_index = 0
-        state.games = repo.get_all_games()
-        sync_ui()
 
-def run_pick_directory() -> None:
-    folder = pick_rom_directory()
-    if folder:
-        scan_folder(folder, repo)
-        state.current_screen = state.previous_screen
-        state.dialog_index = 0
-        state.games = repo.get_all_games()
-        sync_ui()
-
-def close_add_dialog() -> None:
+def close_file_browser() -> None:
     state.current_screen = state.previous_screen
-    state.selected_index = 0
-    window.show_add_dialog = False
+    state.selected_index = state.previous_state_index
+    browser_state.reset()
+    sync_ui()
+def refresh_directory() -> None:
+    browser_state.load()
     sync_ui()
 
-window.choose_files_clicked = run_pick_files
-window.choose_directory_clicked = run_pick_directory
-window.close_add_dialog = close_add_dialog
+def toggle_browser_filter() -> None:
+    browser_state.show_all = not browser_state.show_all
+    browser_state.selected_index = 0
+    refresh_directory()
+
+def scan_current_folder() -> None:
+    added = scan_folder(browser_state.current_path, repo)
+    state.games = repo.get_recently_played()
+    close_file_browser()
+
+def activate_browser_item(idx: int) -> None:
+    if idx < len(browser_state.folders_list):
+        browser_state.current_path = browser_state.folders_list[idx]
+        browser_state.selected_index = 0
+        refresh_directory()
+    else:
+        file_path = browser_state.files_list[idx - len(browser_state.folders_list)]
+        scan_file(file_path, repo)
+        state.games = repo.get_recently_played()
+        close_file_browser()
+
+window.close_file_browser = close_file_browser
+window.item_selected_in_browser = activate_browser_item
+window.scan_folder = scan_current_folder
+window.close_file_browser = close_file_browser
+window.toggle_filter = toggle_browser_filter
 
 def on_input(code:str)->None:
     if state.is_game_running:
         return
-    handle_input(code,state)
+    if state.current_screen == Screen.FILE_BROWSER:
+        handle_input(code, state, browser_state)
+    else:
+        handle_input(code, state)
 
-    if state.pending_action == "pick_files":
-        state.pending_action = None
-        run_pick_files()
-    elif state.pending_action == "pick_dir":
-        state.pending_action = None
-        run_pick_directory()
+    action = state.pending_action
+    state.pending_action = None
 
-    #sync ui with slint
+    if action == "close_dialog":
+        close_file_browser()
+    elif action == "refresh_directory":
+        refresh_directory()
+    elif action == "scan_directory":
+        scan_current_folder()
+    elif action == "scan_file_or_switch_directory":
+        activate_browser_item(browser_state.selected_index)
     sync_ui()
 
 window.input_event = on_input

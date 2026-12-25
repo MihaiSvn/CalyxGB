@@ -1,0 +1,35 @@
+export component ControlHint inherits HorizontalLayout {
+    in property <string> key_label;
+    in property <string> action_label;
+    in property <bool> accent: false;
+    in property <bool> is_pill: false;
+
+    spacing: 6px;
+    alignment: start;
+
+    Rectangle {
+        width: root.is_pill ? 46px : 22px;
+        height: 22px;
+        y: (parent.height - self.height) / 2;
+        border-radius: root.is_pill ? 6px : 11px;
+        background: root.accent ? #166534 : #17281f;
+        border-width: 1px;
+        border-color: root.accent ? #4ade80 : #3f5c4b;
+
+        Text {
+            text: root.key_label;
+            color: root.accent ? #4ade80 : #d1fae5;
+            font-size: 11px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    Text {
+        text: root.action_label;
+        color: #d1fae5;
+        font-size: 12px;
+        vertical-alignment: center;
+    }
+}

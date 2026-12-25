@@ -1,0 +1,30 @@
+import { CloseIcon } from "../icons.slint";
+
+export component CloseButton inherits Rectangle {
+    in property <bool> is_selected: false;
+    callback clicked();
+
+    property <bool> is_active: root.is_selected || ta.has-hover;
+
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: (ta.has-hover || root.is_selected) ? #233329 : #1a261f;
+    border-width: 1px;
+    border-color: #344a3c;
+
+    animate background, border-color, border-width { duration: 120ms; }
+
+    CloseIcon {
+        icon-color: root.is_active ? #FFFFFF : #d1dad4;
+        width: 14px;
+        height: 14px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

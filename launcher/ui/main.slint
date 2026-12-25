@@ -1,27 +1,34 @@
 
-import { GameItem } from "models.slint";
+import { GameItem, File } from "models.slint";
 import { GameCard } from "components/game_card.slint";
 import { Header } from "components/header.slint";
 import { Footer } from "components/footer.slint";
 import { InputHandler } from "components/input_handler.slint";
-import { AddGameDialog } from "components/add_game_dialog.slint";
+import { FileBrowser } from "components/file_browser.slint";
 export component MainWindow inherits Window {
     width: 800px;
     height: 480px;
     background: #0E1210;
     title: "CalyxGB";
 
-    in-out property <bool> show-add-dialog: false;
-    in-out property <int> add-dialog-selected: 0;
-    //callback functions for add_game_dialog
-    callback close-add-dialog();
-    callback choose-files-clicked();
-    callback choose-directory-clicked();
+    // FILE BROWSER
+    in-out property <bool> show-file-browser: false;
+    in property <[File]> files-list;
+    in property <[File]> directories-list;
+
+    in property <string> current_path;
+    in property <int> browser_index: 0;
+    in property <bool> show_all_files: false;
+
+    callback item_selected_in_browser(int);
+    callback scan_folder();
+    callback close-file-browser();
+    callback toggle_filter();
 
 
     //data that comes from python
 
-    // in property <[GameItem]> games;
+    in property <[GameItem]> games;
 
     callback input_event(string);
     InputHandler {
@@ -33,40 +40,47 @@ export component MainWindow inherits Window {
         }
     }
     
-    in property <[GameItem]> games: [
-        {
-            title: "Pokémon Crystal",
-            hours: "14.5 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: false,
-            cover_color: #1E3A5F,
-        },
-        {
-            title: "Link's Awakening DX",
-            hours: "8.2 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: true,
-            cover_color: #2E4A36,
-        },
-        {
-            title: "Metroid II",
-            hours: "6.4 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: false,
-            cover_color: #4A2C2A,
-        },
-        {
-            title: "Kirby's Dream Land",
-            hours: "3.1 hrs",
-            cover: @image-url("assets/default_background.png"),
-            screenshot: @image-url("assets/default_background.png"),
-            has_screenshot: true,
-            cover_color: #4A3A4E,
-        },
-    ];
+    // in property <[GameItem]> games: [
+    //     {
+    //         title: "Pokémon Crystal",
+    //         hours: "14.5 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: false,
+    //         cover_color: #1E3A5F,
+    //         is_new: false,
+    //     },
+    //     {
+    //         title: "Link's Awakening DX",
+    //         hours: "8.2 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: true,
+    //         cover_color: #2E4A36,
+    //         is_new: false,
+
+    //     },
+    //     {
+    //         title: "Metroid II",
+    //         hours: "6.4 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: false,
+    //         cover_color: #4A2C2A,
+    //         is_new: false,
+
+    //     },
+    //     {
+    //         title: "Kirby's Dream Land",
+    //         hours: "3.1 hrs",
+    //         cover: @image-url("assets/default_background.png"),
+    //         screenshot: @image-url("assets/default_background.png"),
+    //         has_screenshot: true,
+    //         cover_color: #4A3A4E,
+    //         is_new: false,
+
+    //     },
+    // ];
 
     in-out property <int> selected_index: 0;
 
@@ -145,6 +159,18 @@ export component MainWindow inherits Window {
 
                 Flickable {
                     width: parent.width;
+                    
+                    property <length> item_stride: 180px;
+                    property <length> max_scroll: max(0px, self.content-width - self.width);
+                    // center card and limit between 0 and max_scroll
+                    property <length> target_x: -clamp(
+                        root.selected_index * item_stride - (self.width / 2) + (item_stride / 2),
+                        0px,
+                        max_scroll
+                    );
+
+                    content-x: target_x;
+                    animate content-x { duration: 150ms; easing: ease-out; }
 
                     carousel := HorizontalLayout {
                         padding: 24px;
@@ -174,13 +200,25 @@ export component MainWindow inherits Window {
         Footer {}
     }
 
-    if root.show-add-dialog: AddGameDialog {
-        selected-button: root.add-dialog-selected;
-        close => { root.close-add-dialog(); }
-        choose-files => { root.choose-files-clicked(); }
-        choose-directory => { root.choose-directory-clicked(); }
-    }
+    // if root.show-add-dialog: AddGameDialog {
+    //     selected-button: root.add-dialog-selected;
+    //     close => { root.close-add-dialog(); }
+    //     choose-files => { root.choose-files-clicked(); }
+    //     choose-directory => { root.choose-directory-clicked(); }
+    // }
 
+    if root.show-file-browser: FileBrowser {
+        current_path: root.current_path;
+        files: root.files-list;
+        directories: root.directories-list;
+        selected_index: root.browser_index;
+        show_all_files: root.show_all_files;
+
+        item_selected(idx) => {root.item_selected_in_browser(idx)}
+        scan_folder => {root.scan_folder()}
+        close => {root.close-file-browser()}
+        toggle_filter => {root.toggle_filter()}
+    }
     // touch := TouchArea {
     //     width: 100%;
     //     height: 100%;
