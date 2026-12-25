@@ -1,0 +1,291 @@
+import { ScrollView } from "std-widgets.slint";
+import { GameItem } from "../models.slint";
+import { Theme } from "../theme.slint";
+import { GameCard } from "../components/game_card.slint";
+import { ControlHint } from "../components/control_hint.slint";
+import { GameListRow } from "../components/game_list_row.slint";
+
+export component FullLibrary inherits Rectangle {
+    in property <[GameItem]> games;
+    in property <int> selected_index: 0;
+    in property <string> sort_label: "Recently Played";
+    in property <bool> is_grid_view: true;
+
+    callback game_clicked(int);
+    callback sort_clicked();
+    callback toggle_view_clicked();
+    callback columns_changed(int); // Notify Python when window resizes
+
+    property <length> min_card_size: 210px;
+    property <length> gap: 16px;
+
+    background: transparent;
+
+
+    VerticalLayout {
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 12px;
+        spacing: 14px;
+
+        // Toolbar
+        HorizontalLayout {
+            height: 40px;
+            spacing: 16px;
+            alignment: space-between;
+
+            HorizontalLayout {
+                spacing: 14px;
+                alignment: start;
+
+                Text {
+                    text: "Full Library";
+                    color: Theme.text-primary;
+                    font-size: 26px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                // Sort pill button
+                Rectangle {
+                    height: 36px;
+                    border-radius: 18px;
+                    background: #141e19; // sau Theme.bg-surface
+                    border-width: 1px;
+                    border-color: #2d4237; // sau Theme.border-default
+
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 10px;
+                        spacing: 8px;
+                        alignment: center;
+
+                        Text {
+                            text: "Sort: " + root.sort_label;
+                            color: Theme.text-primary;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                        }
+
+                        ControlHint {
+                            key_label: "Select";
+                            action_label: "";
+                            is_pill: true;
+                            accent: false;
+                        }
+                    }
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.sort_clicked(); }
+                    }
+                }
+            }
+
+            // Right side: game count + Grid/List toggle
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+
+                Text {
+                    text: root.games.length + " games";
+                    color: Theme.text-muted;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                }
+
+                // View toggle container
+                Rectangle {
+                    width: 84px;
+                    height: 38px;
+                    border-radius: Theme.radius-sm;
+                    background: Theme.bg-surface;
+                    border-width: 1px;
+                    border-color: Theme.border-default;
+
+                    HorizontalLayout {
+                        padding: 3px;
+                        spacing: 2px;
+
+                        Rectangle {
+                            border-radius: 6px;
+                            background: root.is_grid_view ? Theme.bg-selected : transparent;
+
+                            Text {
+                                text: "⊞";
+                                color: root.is_grid_view ? Theme.accent : Theme.text-muted;
+                                font-size: 18px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Rectangle {
+                            border-radius: 6px;
+                            background: !root.is_grid_view ? Theme.bg-selected : transparent;
+
+                            Text {
+                                text: "≡";
+                                color: !root.is_grid_view ? Theme.accent : Theme.text-muted;
+                                font-size: 18px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.toggle_view_clicked(); }
+                    }
+                }
+            }
+        }
+
+        // Responsive scrollable grid
+        if root.is_grid_view: scroll := ScrollView {
+            vertical-stretch: 1;
+
+            // Available horizontal space for cards
+            property <length> available_w: self.width;
+
+            // 800px screen (744px available) -> 3 cols; 1280px -> 5 cols; 1920px -> 8 cols
+            property <int> columns: max(1, Math.floor((available_w + root.gap) / (root.min_card_size + root.gap)));
+
+            // Stretch cards slightly to fill the exact available width
+            property <length> card_size: (available_w - (columns - 1) * root.gap) / columns;
+            property <length> stride: card_size + root.gap;
+            property <int> num_rows: root.games.length == 0 ? 0 : Math.ceil(root.games.length / columns);
+
+            content-height: num_rows * stride;
+
+            // Notify Python when the column count changes on window resize
+            changed columns => {
+                root.columns_changed(self.columns);
+            }
+
+            // Auto-scroll to the selected row on D-Pad navigation
+            property <int> selected_row: Math.floor(root.selected_index / columns);
+            property <length> max_scroll: max(0px, self.content-height - self.height);
+
+                // Auto-scroll when selected_index changes on root
+            property <int> _sel: root.selected_index;
+            changed _sel => {
+                scroll.content-y = -clamp(
+                    scroll.selected_row * scroll.stride - 16px,
+                    0px,
+                    scroll.max_scroll);
+                }
+
+            for game[idx] in root.games: GameCard {
+                property <int> grid_col: Math.mod(idx, scroll.columns);
+                property <int> grid_row: Math.floor(idx / scroll.columns);
+
+                x: grid_col * scroll.stride;
+                y: grid_row * scroll.stride;
+                width: scroll.card_size;
+                height: scroll.card_size;
+
+                game: game;
+                is_selected: idx == root.selected_index;
+                show_info_bar: false;
+                // use_fixed_size: false;
+
+                clicked => {
+                    root.game_clicked(idx);
+                }
+            }
+        }
+
+        if !root.is_grid_view: VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 6px;
+
+            // Table Header 
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 16px;
+                spacing: 12px;
+                height: 24px;
+
+                //thumbnail
+                Rectangle {
+                    width: 30px;
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: "GAME TITLE";
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    width: 84px;
+                    text: "REGION";
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    width: 72px;
+                    text: "PLAYED";
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    width: 86px;
+                    text: "LAST PLAYED";
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    width: 64px;
+                    text: "SIZE";
+                    color: Theme.text-muted;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+
+            //list of rows
+            ScrollView {
+                vertical-stretch: 1;
+
+                property <length> row_stride: 46px + 6px; // GameListRow height + VerticalLayout spacing
+                property <length> max_scroll: max(0px, self.content-height - self.height);
+
+                property <int> _sel: root.selected_index;
+                changed _sel => {
+                    self.content-y = -clamp(
+                        self._sel * self.row_stride - 16px,
+                        0px,
+                        self.max_scroll
+                    );
+                }
+
+                VerticalLayout {
+                    spacing: 6px;
+                    padding-right: 6px;
+
+                    for game[idx] in root.games: GameListRow {
+                        game: game;
+                        is_selected: idx == root.selected_index;
+                        clicked => { root.game_clicked(idx); }
+                    }
+                }
+            }
+        }
+    }
+}

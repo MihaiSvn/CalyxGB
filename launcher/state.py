@@ -8,6 +8,17 @@ class Screen(Enum):
     SETTINGS_MENU = auto()
     FILE_BROWSER = auto()
 
+class SortMode(Enum):
+    RECENTLY_PLAYED = "Recently Played"
+    TITLE = "Title (A-Z)"
+    MOST_PLAYED = "Most Played"
+
+SORT_ORDER = [
+    SortMode.RECENTLY_PLAYED,
+    SortMode.TITLE,
+    SortMode.MOST_PLAYED,
+]
+
 class AppState:
     def __init__(self, games: list[dict] | None = None) -> None:
         self.current_screen = Screen.RECENTLY_PLAYED
@@ -21,6 +32,9 @@ class AppState:
         self.previous_screen = Screen.RECENTLY_PLAYED
         self.pending_action: str | None = None # "close_dialog" or "scan_file_or_switch_directory" or "scan_directory" or "refresh_directory"
         self.dialog_index = 0
+        self.library_index: int = 0
+        self.library_columns: int = 3  # updated dynamically by Slint on window resize
+        self.library_sort_mode: SortMode = SortMode.RECENTLY_PLAYED
 
 class FileBrowserState:
     def __init__(self,

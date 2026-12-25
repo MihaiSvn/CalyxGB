@@ -5,11 +5,17 @@ import { Header } from "components/header.slint";
 import { Footer } from "components/footer.slint";
 import { InputHandler } from "components/input_handler.slint";
 import { FileBrowser } from "components/file_browser.slint";
+import { Theme } from "theme.slint";
+import { FullLibrary } from "screens/full_library.slint";
+import { RecentlyPlayed } from "screens/recently_played.slint";
+
 export component MainWindow inherits Window {
     width: 800px;
     height: 480px;
     background: #0E1210;
     title: "CalyxGB";
+
+    in property <string> current_screen: "recently_played";
 
     // FILE BROWSER
     in-out property <bool> show-file-browser: false;
@@ -26,11 +32,23 @@ export component MainWindow inherits Window {
     callback toggle_filter();
 
 
+    // FULL LIST SCREEN
+
+    in property <int> library_index: 0;
+    in property <string> library_sort_label: "Recently Played";
+    in property <bool> library_is_grid: true;
+
+    callback library_game_clicked(int);
+    callback library_sort_clicked();
+    callback library_toggle_view_clicked();
+    callback library_columns_changed(int);
+
     //data that comes from python
 
     in property <[GameItem]> games;
 
     callback input_event(string);
+
     InputHandler {
         width: parent.width;
         height: parent.height;
@@ -85,7 +103,7 @@ export component MainWindow inherits Window {
     in-out property <int> selected_index: 0;
 
     // if the struct contains game screenshot
-    if root.games.length > 0 && root.games[root.selected_index].has_screenshot: Rectangle {
+    if root.current_screen == "recently_played" && root.games.length > 0 && root.games[root.selected_index].has_screenshot: Rectangle {
         width: parent.width;
         height: parent.height;
         background: transparent;
@@ -109,13 +127,14 @@ export component MainWindow inherits Window {
     }
 
     // else, use default background
-    if root.games.length > 0 && !root.games[root.selected_index].has_screenshot: Image {
+    if (root.current_screen == "recently_played" && root.games.length > 0 && !root.games[root.selected_index].has_screenshot) || root.current_screen=="full_library": Image {
         width: parent.width;
         height: parent.height;
-        source: root.games[root.selected_index].screenshot;
+        source: @image-url("assets/default_background.png");
         image-fit: cover;
         opacity: 0.70;
     }
+
 
     Rectangle {
         width: parent.width;
@@ -129,71 +148,29 @@ export component MainWindow inherits Window {
         Header {}
 
         //main screen
-        Rectangle {
+        // RECENTLY PLAYED
+        if root.current_screen == "recently_played": RecentlyPlayed {
             vertical-stretch: 1;
-            background: transparent;
+            games: root.games;
+            selected_index <=> root.selected_index;
 
-            VerticalLayout {
-                padding-top: 16px;
-
-                // bar above carousel that contains text
-                Rectangle {
-                    vertical-stretch: 1;
-                    background: transparent;
-
-                    HorizontalLayout {
-                        padding-left: 24px;
-                        alignment: start; 
-
-                        Text {
-                            text: "Recently Played";
-                            color: #FFFFFF;
-                            font-size: 23px;
-                            font-weight: 600;
-                            vertical-alignment: center; 
-                        }
-                    }
-                }
-
-                // the box containing the carousel
-
-                Flickable {
-                    width: parent.width;
-                    
-                    property <length> item_stride: 180px;
-                    property <length> max_scroll: max(0px, self.content-width - self.width);
-                    // center card and limit between 0 and max_scroll
-                    property <length> target_x: -clamp(
-                        root.selected_index * item_stride - (self.width / 2) + (item_stride / 2),
-                        0px,
-                        max_scroll
-                    );
-
-                    content-x: target_x;
-                    animate content-x { duration: 150ms; easing: ease-out; }
-
-                    carousel := HorizontalLayout {
-                        padding: 24px;
-                        spacing: 20px;
-                        alignment: start;
-
-                        for game[i] in root.games: GameCard {
-                            game: game;
-                            is_selected: i == root.selected_index;
-                            y: (parent.height - self.height) / 2;
-
-                            clicked => {
-                                root.selected_index = i;
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    vertical-stretch: 1;
-                    background: transparent;
-                }
+            game_clicked(idx) => {
+                root.selected_index = idx;
             }
+        }
+
+        // FULL LIBRARY
+        if root.current_screen == "full_library": FullLibrary {
+            vertical-stretch: 1;
+            games: root.games;
+            selected_index: root.library_index;
+            sort_label: root.library_sort_label;
+            is_grid_view: root.library_is_grid;
+
+            game_clicked(idx) => { root.library_game_clicked(idx); }
+            sort_clicked => { root.library_sort_clicked(); }
+            toggle_view_clicked => { root.library_toggle_view_clicked(); }
+            columns_changed(cols) => { root.library_columns_changed(cols); }
         }
 
         // Footer
@@ -219,6 +196,7 @@ export component MainWindow inherits Window {
         close => {root.close-file-browser()}
         toggle_filter => {root.toggle_filter()}
     }
+
     // touch := TouchArea {
     //     width: 100%;
     //     height: 100%;
@@ -231,7 +209,7 @@ export component MainWindow inherits Window {
     //     width: 10px;
     //     height: 10px;
     //     border-radius: 5px;
-    //     background: #4ADE80;
+    //     background: Theme.border-focus;
     //     border-width: 1px;
     //     border-color: #FFFFFF;
     // }

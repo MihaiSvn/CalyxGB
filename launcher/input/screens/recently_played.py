@@ -13,11 +13,10 @@ def handle_recently_played(code:str, state):
         print(f"Launch game: {state.games[state.selected_index]['display_title']}")
         state.pending_launch = state.games[state.selected_index]
     elif code == "D":
-        print(f"Moving to full list screen (WIP)")
+        state.pending_action = "switch_to_full_library_screen"
+
     elif code == "U":
-        print(f"Opening up add game dialog")
         state.previous_state_index = state.selected_index
-        state.dialog_index = 0
         state.current_screen = Screen.FILE_BROWSER
         state.previous_screen = Screen.RECENTLY_PLAYED
 

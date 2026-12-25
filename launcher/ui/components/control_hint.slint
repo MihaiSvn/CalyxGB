@@ -1,3 +1,5 @@
+import { Theme } from "../theme.slint";
+
 export component ControlHint inherits HorizontalLayout {
     in property <string> key_label;
     in property <string> action_label;
@@ -14,11 +16,11 @@ export component ControlHint inherits HorizontalLayout {
         border-radius: root.is_pill ? 6px : 11px;
         background: root.accent ? #166534 : #17281f;
         border-width: 1px;
-        border-color: root.accent ? #4ade80 : #3f5c4b;
+        border-color: root.accent ? Theme.border-focus : #3f5c4b;
 
         Text {
             text: root.key_label;
-            color: root.accent ? #4ade80 : #d1fae5;
+            color: root.accent ? Theme.border-focus : Theme.accent-tint;
             font-size: 11px;
             font-weight: 700;
             horizontal-alignment: center;
@@ -26,9 +28,9 @@ export component ControlHint inherits HorizontalLayout {
         }
     }
 
-    Text {
+    if root.action_label != "": Text {
         text: root.action_label;
-        color: #d1fae5;
+        color: Theme.accent-tint;
         font-size: 12px;
         vertical-alignment: center;
     }

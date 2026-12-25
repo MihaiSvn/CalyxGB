@@ -1,0 +1,76 @@
+import { GameItem } from "../models.slint";
+import { GameCard } from "../components/game_card.slint";
+import { Theme } from "../theme.slint";
+
+export component RecentlyPlayed inherits Rectangle {
+    in property <[GameItem]> games;
+    in-out property <int> selected_index: 0;
+
+    callback game_clicked(int);
+
+    background: transparent;
+
+    VerticalLayout {
+        padding-top: 16px;
+
+        // Top title bar
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+
+            HorizontalLayout {
+                padding-left: 24px;
+                alignment: start;
+
+                Text {
+                    text: "Recently Played";
+                    color: Theme.text-primary;
+                    font-size: 23px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Carousel container
+        Flickable {
+            width: parent.width;
+
+            // 200px unselected card width + 20px spacing
+            property <length> item_stride: 220px;
+            property <length> max_scroll: max(0px, self.content-width - self.width);
+
+            // Center the selected card and clamp between 0 and max_scroll
+            property <length> target_x: -clamp(
+                root.selected_index * item_stride - (self.width / 2) + (item_stride / 2),
+                0px,
+                max_scroll
+            );
+
+            content-x: target_x;
+            animate content-x { duration: 150ms; easing: ease-out; }
+
+            carousel := HorizontalLayout {
+                padding: 24px;
+                spacing: 20px;
+                alignment: start;
+
+                for game[i] in root.games: GameCard {
+                    game: game;
+                    is_selected: i == root.selected_index;
+                    y: (parent.height - self.height) / 2;
+
+                    clicked => {
+                        root.selected_index = i;
+                        root.game_clicked(i);
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+    }
+}
