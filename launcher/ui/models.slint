@@ -2,10 +2,14 @@ export struct GameItem {
     title: string,
     hours: string,
     cover: image,
+    has_cover: bool,
     screenshot: image,
     has_screenshot: bool,
     cover_color: color,
     is_new: bool,
+    region: string,      // ex: "US", "EU", "JP"
+    last_played: string, // ex: "Today", "Yesterday", "Dec 22"
+    size: string,        // ex: "2 MB", "256 KB"
 }
 
 export struct File {

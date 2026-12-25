@@ -1,5 +1,5 @@
 from pathlib import Path
-from launcher.utils.format_file_size import format_file_size
+
 def list_dir_entries(
         current_dir: Path,
         allowed_extensions: tuple[str, ...] | None = None,

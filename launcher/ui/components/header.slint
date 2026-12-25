@@ -1,3 +1,5 @@
+import { Theme } from "../theme.slint";
+
 export component Header inherits Rectangle {
     height: 40px;
     background: #0A0D0B;
@@ -9,7 +11,7 @@ export component Header inherits Rectangle {
 
         Text {
             text: "CalyxGB";
-            color: #4ADE80;
+            color: Theme.border-focus;
             font-size: 18px;
             font-weight: 700;
             vertical-alignment: center;
@@ -17,7 +19,7 @@ export component Header inherits Rectangle {
 
         Text {
             text: "03:37";
-            color: #9CA3AF;
+            color: Theme.text-muted;
             font-size: 13px;
             vertical-alignment: center;
         }

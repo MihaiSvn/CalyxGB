@@ -1,5 +1,6 @@
 import { File } from "../models.slint";
 import { FolderIcon, FileIcon } from "../icons.slint";
+import { Theme } from "../theme.slint";
 
 export component FileBrowserRow inherits Rectangle {
     in property <File> file;
@@ -10,7 +11,7 @@ export component FileBrowserRow inherits Rectangle {
     height: 40px;
     border-radius: 6px;
     border-width: root.is_selected ? 1.5px : 0px;
-    border-color: #4ade80;
+    border-color: Theme.border-focus;
     background: root.is_selected ? #16653440 : (ta.has-hover ? #ffffff10 : transparent);
 
     ta := TouchArea {
@@ -37,14 +38,14 @@ export component FileBrowserRow inherits Rectangle {
                 height: 100%;
 
                 if root.file.is_directory: FolderIcon {
-                    icon-color: #4ade80;
+                    icon-color: Theme.border-focus;
                     width: 16px;
                     height: 14px;
                     y: (parent.height - self.height) / 2;
                 }
 
                 if !root.file.is_directory: FileIcon {
-                    icon-color: #4ade80;
+                    icon-color: Theme.border-focus;
                     width: 16px;
                     height: 14px;
                     y: (parent.height - self.height) / 2;
@@ -62,7 +63,7 @@ export component FileBrowserRow inherits Rectangle {
 
         Text {
             text: root.file.size;
-            color: #86a393;
+            color: Theme.text-sage;
             font-size: 12px;
             vertical-alignment: center;
         }
