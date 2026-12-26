@@ -34,6 +34,13 @@ def fetch_libretro_bytes(name: str, category: str) -> bytes | None:
             print(f"Network error ({category}) for {name}: {e}")
             return None
 
+        if response.status_code == 429:
+            retry = response.headers.get("Retry-After", "")
+            wait = int(retry) if retry.isdigit() else 60
+            _blocked_until = time.monotonic() + wait
+            print(f"Rate limited, pausing downloads for {wait}s")
+            return None
+
         if response.status_code != 200:
             print(f"ERROR ({response.status_code}) [{category}]: Couldn't find image for {name}")
             return None
@@ -45,12 +52,6 @@ def fetch_libretro_bytes(name: str, category: str) -> bytes | None:
         target = response.content.decode("utf-8", errors="ignore").strip()
         url = urljoin(url, quote(target))
 
-    if response.status_code == 429:
-        retry = response.headers.get("Retry-After", "")
-        wait = int(retry) if retry.isdigit() else 60
-        _blocked_until = time.monotonic() + wait
-        print(f"Rate limited, pausing downloads for {wait}s")
-        return None
     return None
 
 def fetch_cover_bytes(name: str) -> bytes | None:

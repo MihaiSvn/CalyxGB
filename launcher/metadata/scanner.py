@@ -53,7 +53,7 @@ def scan_file(rom_file: Path, repo: GameRepository | None = None) -> bool:
 
     if rom_file.stat().st_size > MAX_ROM_SIZE_BYTES:
         print(f"[SKIP] Too large for a GB ROM: {rom_file.name}")
-        return False
+        raise ScanSkipped("too large")
 
     try:
         rom_header = parse_rom_header(rom_file)
