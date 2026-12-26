@@ -6,7 +6,8 @@ def handle_recently_played(code:str, state):
     elif code == "R":
         state.selected_index = max(0, min(len(state.games) - 1, state.selected_index + 1))
     elif code == "E":
-        print("Toggle Tech Info overlay")
+        state.open_screen(Screen.GAME_INFO)
+        state.pending_action = "open_game_info"
     elif code == "S":
         print("Toggle Start Menu overlay")
     elif code == "A" and state.games:
@@ -16,6 +17,4 @@ def handle_recently_played(code:str, state):
         state.pending_action = "switch_to_full_library_screen"
 
     elif code == "U":
-        state.previous_state_index = state.selected_index
-        state.current_screen = Screen.FILE_BROWSER
-        state.previous_screen = Screen.RECENTLY_PLAYED
+        state.open_screen(Screen.FILE_BROWSER)

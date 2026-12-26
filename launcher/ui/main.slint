@@ -1,10 +1,11 @@
 
-import { GameItem, File } from "models.slint";
+import { GameItem, File, GameInfo } from "models.slint"; // replaces the old line
+import { GameInfoModal } from "screens/game_info.slint";
 import { GameCard } from "components/game_card.slint";
 import { Header } from "components/header.slint";
 import { Footer } from "components/footer.slint";
 import { InputHandler } from "components/input_handler.slint";
-import { FileBrowser } from "components/file_browser.slint";
+import { FileBrowser } from "screens/file_browser.slint";
 import { Theme } from "theme.slint";
 import { FullLibrary } from "screens/full_library.slint";
 import { RecentlyPlayed } from "screens/recently_played.slint";
@@ -47,6 +48,11 @@ export component MainWindow inherits Window {
     callback library_sort_clicked();
     callback library_toggle_view_clicked();
     callback library_columns_changed(int);
+
+    // GAME INFO 
+    in property <bool> show_game_info: false;
+    in property <GameInfo> game_info;
+    callback close_game_info();
 
     //data that comes from python
 
@@ -202,7 +208,10 @@ export component MainWindow inherits Window {
         toggle_filter => {root.toggle_filter()}
     }
 
- 
+    if root.show_game_info: GameInfoModal {
+        info: root.game_info;
+        close => { root.close_game_info(); }
+    }
 
     if root.is_scanning || root.scan_summary != "": Rectangle {
         background: #000000dd;

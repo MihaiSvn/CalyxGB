@@ -9,6 +9,7 @@ from launcher.utils.format_file_size import format_file_size
 from launcher.utils.format_last_played import format_last_played
 from launcher.utils.format_playtime import format_playtime
 from launcher.utils.format_region import format_region
+from launcher.utils.format_licensee import format_licensee
 
 DEFAULT_BACKGROUND_PATH = (
     Path(__file__).parent.parent / "ui" / "assets" / "default_background.png"
@@ -43,17 +44,15 @@ class View:
     def sync(self) -> None:
         state, browser, window = self.state, self.browser, self.window
         in_browser = state.current_screen == Screen.FILE_BROWSER
-        screen = (
-            state.previous_screen
-            if in_browser and state.previous_screen
-            else state.current_screen
-        )
+
+        screen = state.screen_stack[0]
 
         window.current_screen = screen.name.lower()
         window.selected_index = state.selected_index
         window.library_index = state.library_index
         window.library_sort_label = state.library_sort_mode.value
         window.show_file_browser = in_browser
+        window.show_game_info = state.current_screen == Screen.GAME_INFO
         window.current_path = str(browser.current_path)
         window.browser_index = browser.selected_index
         window.show_all_files = browser.show_all
@@ -89,8 +88,14 @@ class View:
         )
 
     def _game_item(self, game: dict):
-        cover = load_image(game.get("cover_path"))
-        screenshot = load_image(game.get("screenshot_path"))
+        cover = load_image(game.get("custom_cover_path"))
+        screenshot = load_image(game.get("custom_screenshot_path"))
+
+        if cover is None:
+            cover = load_image(game.get("cover_path"))
+        if screenshot is None:
+            screenshot = load_image(game.get("screenshot_path"))
+
         background = screenshot or load_image(str(DEFAULT_BACKGROUND_PATH))
 
         hours = format_playtime(game.get("total_play_time"))
@@ -114,4 +119,42 @@ class View:
             region=format_region(game["region"]),
             last_played=format_last_played(game["last_played"]),
             size=size,
+        )
+
+    def show_game_info(self, game: dict) -> None:
+        cover = load_image(game.get("custom_cover_path")) or load_image(game.get("cover_path"))
+        screenshot = load_image(game.get("custom_screenshot_path")) or load_image(
+            game.get("screenshot_path")
+        )
+
+        rom_path = Path(game["rom_path"])
+        save_path = Path(game.get("save_path") or rom_path.with_suffix(".sav"))
+        if save_path.exists():
+            save_status = f"Modified {format_last_played(save_path.stat().st_mtime)}"
+        else:
+            save_status = "No save yet"
+
+        licensee = format_licensee(game.get("licensee_code"))
+        tech = [
+            None if licensee == "Unknown" else licensee,
+            game.get("mbc_name"),
+            f"ROM {format_file_size(game.get('rom_size_bytes') or 0)}",
+            f"RAM {format_file_size(game.get('ram_size_bytes') or 0)}",
+        ]
+
+        self.window.game_info = self.ui.GameInfo(
+            title=game["display_title"],
+            platform="GB" if game.get("cgb_support") == "DMG Only" else "GBC",
+            region=game.get("region") or "Unknown region",
+            cover=cover or slint.Image(),
+            has_cover=cover is not None,
+            screenshot=screenshot or slint.Image(),
+            has_screenshot=screenshot is not None,
+            playtime=format_playtime(game.get("total_play_time")).replace(" played", ""),
+            sessions=game.get("play_count") or 0,
+            last_played=format_last_played(game.get("last_played")),
+            has_battery=bool(game.get("has_battery")),
+            save_path=f"{save_path.parent.name}/{save_path.name}",
+            save_status=save_status,
+            tech_line=" · ".join(part for part in tech if part),
         )

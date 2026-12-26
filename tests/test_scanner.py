@@ -5,6 +5,18 @@ from launcher.db.repository import GameRepository
 from launcher.metadata import scanner
 
 
+def fake_header(title: str) -> SimpleNamespace:
+    return SimpleNamespace(
+        title=title,
+        has_battery=False,
+        cgb_support="DMG Only",
+        mbc_name="ROM ONLY",
+        rom_size_bytes=32 * 1024,
+        ram_size_bytes=0,
+        licensee_code="0x00",
+    )
+
+
 def test_scan_folder_indexes_homebrew_without_crash(tmp_path: Path, monkeypatch) -> None:
     roms_dir = tmp_path / "roms"
     roms_dir.mkdir()
@@ -17,7 +29,7 @@ def test_scan_folder_indexes_homebrew_without_crash(tmp_path: Path, monkeypatch)
     monkeypatch.setattr(
         scanner,
         "parse_rom_header",
-        lambda path: SimpleNamespace(title="HOMEBREW", has_battery=False),
+        lambda path: fake_header("HOMEBREW"),
     )
 
     scanner.scan_folder(roms_dir, repo=repo)
@@ -26,6 +38,7 @@ def test_scan_folder_indexes_homebrew_without_crash(tmp_path: Path, monkeypatch)
     assert len(games) == 1
     assert games[0]["official_name"] == "my_homebrew"
     assert games[0]["internal_title"] == "HOMEBREW"
+    assert games[0]["mbc_name"] == "ROM ONLY"
     assert games[0]["cover_path"] is None
     assert games[0]["screenshot_path"] is None
 
@@ -64,7 +77,7 @@ def test_scan_folder_fetches_media_once_and_skips_existing(
     monkeypatch.setattr(
         scanner,
         "parse_rom_header",
-        lambda path: SimpleNamespace(title="TETRIS", has_battery=False),
+        lambda path: fake_header("TETRIS"),
     )
 
     # First scan: fetches once and indexes

@@ -66,3 +66,15 @@ DESTINATION_CODES: dict[int, str] = {
     0x00: "Japan",
     0x01: "Overseas",
 }
+
+LICENSEES = {
+    "0x01": "Nintendo", "0x08": "Capcom", "0x0A": "Jaleco", "0x18": "Hudson Soft",
+    "0x31": "Nintendo", "0x34": "Konami", "0x41": "Ubisoft", "0x51": "Acclaim",
+    "0x52": "Activision", "0x67": "Ocean", "0x69": "Electronic Arts", "0x78": "THQ",
+    "0x79": "Accolade", "0xA4": "Konami", "0xAF": "Namco", "0xB2": "Bandai",
+    "0xBB": "Sunsoft", "0xC0": "Taito", "0xC3": "Square",
+    "01": "Nintendo", "08": "Capcom", "13": "Electronic Arts", "18": "Hudson Soft",
+    "34": "Konami", "41": "Ubisoft", "51": "Acclaim", "52": "Activision",
+    "69": "Electronic Arts", "78": "THQ", "8P": "Sega", "A4": "Konami",
+    "AF": "Namco", "B2": "Bandai",
+}

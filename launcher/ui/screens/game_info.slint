@@ -1,0 +1,124 @@
+import { GameInfo } from "../models.slint";
+import { Theme } from "../theme.slint";
+import { ControlHint } from "../components/control_hint.slint";
+
+component Tag inherits Rectangle {
+    in property <string> text;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.border-default;
+    background: Theme.bg-surface;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        Text { text: root.text; color: Theme.text-light; font-size: 13px; vertical-alignment: center; }
+    }
+}
+
+component Stat inherits VerticalLayout {
+    in property <string> label;
+    in property <string> value;
+    horizontal-stretch: 1;
+    spacing: 4px;
+    Text { text: root.label; color: Theme.text-muted; font-size: 13px; }
+    Text { text: root.value; color: Theme.text-primary; font-size: 15px; font-weight: 700; }
+}
+
+export component GameInfoModal inherits Rectangle {
+    in property <GameInfo> info;
+    callback close();
+
+    background: #000000b0;
+    TouchArea { } // Block clicks on the screen underneath
+
+    Rectangle {
+        width: 720px;
+        height: 360px;
+        border-radius: Theme.radius-md;
+        border-width: 1px;
+        border-color: Theme.border-default;
+        background: Theme.bg-main;
+
+        VerticalLayout {
+            padding: 20px;
+            spacing: 14px;
+
+            HorizontalLayout {
+                spacing: 24px;
+
+                // Left column: box art and screenshot
+                VerticalLayout {
+                    width: 154px;
+                    spacing: 10px;
+                    alignment: start;
+
+                    Rectangle {
+                        height: 154px;
+                        background: Theme.bg-surface;
+                        if root.info.has_cover: Image { width: 100%; height: 100%; source: root.info.cover; image-fit: contain; }
+                        if !root.info.has_cover: Text { text: "No box art"; color: Theme.text-muted; }
+                    }
+
+                    Rectangle {
+                        height: 96px;
+                        if root.info.has_screenshot: Image {
+                            width: 100%;
+                            height: 100%;
+                            source: root.info.screenshot;
+                            image-fit: contain;
+                            image-rendering: pixelated;
+                        }
+                    }
+                }
+
+                // Right column: details
+                VerticalLayout {
+                    spacing: 12px;
+                    alignment: start;
+
+                    Text { text: "GAME INFO"; color: Theme.accent; font-size: 13px; font-weight: 700; }
+                    Text { text: root.info.title; color: Theme.text-primary; font-size: 30px; font-weight: 700; overflow: elide; }
+
+                    HorizontalLayout {
+                        height: 26px;
+                        spacing: 8px;
+                        alignment: start;
+                        Tag { text: root.info.platform; }
+                        Tag { text: root.info.region; }
+                    }
+
+                    HorizontalLayout {
+                        Stat { label: "Time played"; value: root.info.playtime; }
+                        Stat { label: "Sessions"; value: root.info.sessions; }
+                        Stat { label: "Last played"; value: root.info.last_played; }
+                    }
+
+                    Text {
+                        text: "Cartridge save: " + (root.info.has_battery ? "Yes" : "No");
+                        color: Theme.text-primary;
+                        font-size: 14px;
+                        font-weight: 700;
+                    }
+
+                    if root.info.has_battery: HorizontalLayout {
+                        spacing: 12px;
+                        Text { text: root.info.save_path; color: Theme.text-light; font-size: 13px; overflow: elide; horizontal-stretch: 1; }
+                        Text { text: root.info.save_status; color: Theme.text-muted; font-size: 13px; }
+                    }
+
+                    Text { text: root.info.tech_line; color: Theme.text-muted; font-size: 13px; overflow: elide; }
+                }
+            }
+
+            HorizontalLayout {
+                height: 24px;
+                alignment: start;
+                Rectangle {
+                    hint := ControlHint { key_label: "B"; action_label: "Close"; }
+                    width: hint.preferred-width;
+                    TouchArea { clicked => { root.close(); } }
+                }
+            }
+        }
+    }
+}

@@ -40,8 +40,16 @@ class GameRepository:
                     region TEXT,
                     extra_tags TEXT,
                     has_battery INTEGER DEFAULT 0,
+                    cgb_support TEXT,
+                    mbc_name TEXT,
+                    licensee_code TEXT,
+                    rom_size_bytes INTEGER,
+                    ram_size_bytes INTEGER,
                     cover_path TEXT,
                     screenshot_path TEXT,
+                    custom_cover_path TEXT,
+                    custom_screenshot_path TEXT,
+                    save_path TEXT,
                     last_played INTEGER,
                     added_at INTEGER,
                     play_count INTEGER DEFAULT 0,
@@ -88,8 +96,10 @@ class GameRepository:
                 INSERT INTO games (
                     sha1, rom_path, internal_title, official_name,
                     display_title, region, extra_tags,
-                    has_battery, cover_path, screenshot_path, added_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    has_battery, cgb_support, mbc_name, rom_size_bytes, ram_size_bytes,
+                    licensee_code,
+                    cover_path, screenshot_path, added_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(sha1) DO UPDATE SET
                     rom_path = excluded.rom_path,
                     internal_title = excluded.internal_title,
@@ -98,6 +108,11 @@ class GameRepository:
                     region = excluded.region,
                     extra_tags = excluded.extra_tags,
                     has_battery = excluded.has_battery,
+                    cgb_support = excluded.cgb_support,
+                    mbc_name = excluded.mbc_name,
+                    licensee_code = excluded.licensee_code,
+                    rom_size_bytes = excluded.rom_size_bytes,
+                    ram_size_bytes = excluded.ram_size_bytes,
                     cover_path = COALESCE(excluded.cover_path, games.cover_path),
                     screenshot_path = COALESCE(excluded.screenshot_path, games.screenshot_path)
                 """,
@@ -110,6 +125,11 @@ class GameRepository:
                     game.get("region"),
                     game.get("extra_tags"),
                     int(bool(game.get("has_battery", False))),
+                    game.get("cgb_support"),
+                    game.get("mbc_name"),
+                    game.get("rom_size_bytes"),
+                    game.get("ram_size_bytes"),
+                    game.get("licensee_code"),
                     str(game["cover_path"]) if game.get("cover_path") else None,
                     str(game["screenshot_path"]) if game.get("screenshot_path") else None,
                     now,
@@ -166,6 +186,30 @@ class GameRepository:
                 (sha1.lower(),),
             )
 
+    def set_custom_art(self, sha1: str, column: str, path: Path | None) -> None:
+        """Set a custom image, or pass None to restore the official one."""
+    # Column names cannot be SQL parameters, so allow only these two
+        if column not in ("custom_cover_path", "custom_screenshot_path"):
+            raise ValueError(f"Invalid column: {column}")
+
+        with self._connect() as conn:
+            conn.execute(
+                f"UPDATE games SET {column} = ? WHERE sha1 = ?",
+                (str(path) if path else None, sha1.lower()),
+            )
+
+    def reset_custom_art(self,sha1:str) -> None:
+        """Set custom_cover_path and custom_screenshot_path to NULL"""
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE games SET custom_cover_path = NULL, custom_screenshot_path=NULL WHERE sha1= ?",
+                (sha1.lower(),),
+            )
+
+    def get_save_path(game: dict) -> Path:
+        if game.get("save_path"):
+            return Path(game["save_path"])
+        return Path(game["rom_path"]).with_suffix(".sav")
     #game stats
 
     # start = time.monotonic()

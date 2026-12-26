@@ -1,9 +1,6 @@
 def _close_browser(state,browser_state):
     browser_state.reset()
-    state.current_screen = state.previous_screen
-    # because I don't need history of what happend before on add games dialog
-    state.previous_state_index = 0
-    state.previous_screen = state.current_screen
+    state.close_screen()
 
 def handle_file_browser(code:str, state, browser_state):
     if code == "L" or code == "R":

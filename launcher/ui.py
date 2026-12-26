@@ -25,6 +25,8 @@ def main() -> None:
     window.scan_folder = controller.scan_current_folder
     window.toggle_filter = controller.toggle_browser_filter
 
+    window.close_game_info = controller.close_game_info
+    
     controller.refresh()
     window.run()
 

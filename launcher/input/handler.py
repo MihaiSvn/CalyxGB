@@ -2,11 +2,13 @@ from launcher.state import AppState, Screen, FileBrowserState
 from launcher.input.screens.recently_played import handle_recently_played
 from launcher.input.screens.file_browser import handle_file_browser
 from launcher.input.screens.full_library import handle_full_library
+from launcher.input.screens.game_info import handle_game_info
 
 SCREEN_HANDLERS = {
     Screen.RECENTLY_PLAYED: handle_recently_played,
     Screen.FILE_BROWSER: handle_file_browser,
     Screen.FULL_LIBRARY: handle_full_library,
+    Screen.GAME_INFO: handle_game_info,
     #to add next screens
 }
 
