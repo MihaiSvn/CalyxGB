@@ -15,6 +15,7 @@ export component MainWindow inherits Window {
     background: #0E1210;
     title: "CalyxGB";
 
+    
     in property <string> current_screen: "recently_played";
 
     // FILE BROWSER
@@ -25,6 +26,10 @@ export component MainWindow inherits Window {
     in property <string> current_path;
     in property <int> browser_index: 0;
     in property <bool> show_all_files: false;
+
+    in property <bool> is_scanning: false;
+    in property <string> scan_status;
+    in-out property <string> scan_summary;
 
     callback item_selected_in_browser(int);
     callback scan_folder();
@@ -197,6 +202,24 @@ export component MainWindow inherits Window {
         toggle_filter => {root.toggle_filter()}
     }
 
+ 
+
+    if root.is_scanning || root.scan_summary != "": Rectangle {
+        background: #000000dd;
+
+        TouchArea {
+            clicked => { root.scan_summary = ""; }
+        }
+
+        Text {
+            width: parent.width - 80px;
+            text: root.is_scanning ? root.scan_status : root.scan_summary;
+            color: white;
+            font-size: 18px;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+        }
+    }
     // touch := TouchArea {
     //     width: 100%;
     //     height: 100%;
