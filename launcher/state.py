@@ -1,6 +1,6 @@
 from enum import Enum, auto
 from pathlib import Path
-from launcher.file import list_dir_entries
+from launcher.utils.get_directory_entries import list_dir_entries
 class Screen(Enum):
     RECENTLY_PLAYED = auto()
     FULL_LIBRARY = auto()

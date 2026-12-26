@@ -1,4 +1,4 @@
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView, ListView } from "std-widgets.slint";
 import { GameItem } from "../models.slint";
 import { Theme } from "../theme.slint";
 import { GameCard } from "../components/game_card.slint";
@@ -177,23 +177,25 @@ export component FullLibrary inherits Rectangle {
                     scroll.max_scroll);
                 }
 
-            for game[idx] in root.games: GameCard {
-                property <int> grid_col: Math.mod(idx, scroll.columns);
-                property <int> grid_row: Math.floor(idx / scroll.columns);
+            // Only build the visible rows, plus one spare row above and below
+            property <int> first_row: max(0, Math.floor(-self.content-y / self.stride) - 1);
+            property <int> first_idx: first_row * columns;
+            property <int> rows_shown: Math.ceil(self.height / self.stride) + 3;
+            property <int> cards_shown: max(0, min(rows_shown * columns, root.games.length - first_idx));
 
-                x: grid_col * scroll.stride;
-                y: grid_row * scroll.stride;
+            for i in scroll.cards_shown: GameCard {
+                property <int> idx: scroll.first_idx + i;
+
+                x: Math.mod(idx, scroll.columns) * scroll.stride;
+                y: Math.floor(idx / scroll.columns) * scroll.stride;
                 width: scroll.card_size;
                 height: scroll.card_size;
 
-                game: game;
+                game: root.games[idx];
                 is_selected: idx == root.selected_index;
                 show_info_bar: false;
-                // use_fixed_size: false;
 
-                clicked => {
-                    root.game_clicked(idx);
-                }
+                clicked => { root.game_clicked(idx); }
             }
         }
 
@@ -260,7 +262,7 @@ export component FullLibrary inherits Rectangle {
             }
 
             //list of rows
-            ScrollView {
+            ListView {
                 vertical-stretch: 1;
 
                 property <length> row_stride: 46px + 6px; // GameListRow height + VerticalLayout spacing
@@ -275,16 +277,18 @@ export component FullLibrary inherits Rectangle {
                     );
                 }
 
-                VerticalLayout {
-                    spacing: 6px;
-                    padding-right: 6px;
+                    // The loop must be a direct child of ListView to be virtualized
+                    for game[idx] in root.games: Rectangle {
+                        height: 52px;
 
-                    for game[idx] in root.games: GameListRow {
-                        game: game;
-                        is_selected: idx == root.selected_index;
-                        clicked => { root.game_clicked(idx); }
+                        GameListRow {
+                            y: 0;
+                            width: parent.width - 6px; // Room for the scrollbar
+                            game: game;
+                            is_selected: idx == root.selected_index;
+                            clicked => { root.game_clicked(idx); }
+                        }
                     }
-                }
             }
         }
     }

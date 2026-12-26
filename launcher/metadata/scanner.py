@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import sqlite3
 from ..utils.sha1_hasher import compute_sha1
 from .media import fetch_cover_bytes,fetch_screenshot_bytes, COVERS_DIR, SCREENSHOTS_DIR
 from launcher.db.repository import GameRepository
@@ -8,7 +8,22 @@ from launcher.utils.save_image_to_destination import save_image
 
 import re
 
+
 MAX_ROM_SIZE_BYTES = 16 * 1024 * 1024  # 16 MiB (max real GB/GBC e 8 MiB)
+
+
+class ScanSkipped(Exception):
+    """A ROM that could not be added. The message is shown to the user."""
+ 
+ 
+class ScanReport:
+    def __init__(self) -> None:
+        self.total = 0
+        self.done = 0
+        self.added = 0
+        self.failed: list[str] = []
+
+
 def parse_no_intro_name(raw_name: str) -> tuple[str, str | None, str | None]:
     """Return (display_title, region, extra_tags) from a No-Intro game name."""
     # extract all groups from paranthesis ["USA, EUROPE", "Rev 1", ...]
@@ -21,7 +36,6 @@ def parse_no_intro_name(raw_name: str) -> tuple[str, str | None, str | None]:
     extra_tags = ", ".join(tags[1:]) if len(tags) > 1 else None
     return clean_no_intro_title(title), region, extra_tags
 
-import re
 
 def clean_no_intro_title(title: str) -> str:
     # Move ", The" before the principal title
@@ -45,11 +59,18 @@ def scan_file(rom_file: Path, repo: GameRepository | None = None) -> bool:
         rom_header = parse_rom_header(rom_file)
     except InvalidRomError as err:
         print(f"[SKIP] Invalid ROM header: {err}")
-        return False
+        raise ScanSkipped("invalid ROM header") from err
 
     sha1 = compute_sha1(rom_file)
-    if game_repo.game_exists(sha1):
-        return False
+    existing = game_repo.get_game(sha1)
+    rom_path = rom_file
+    if existing:
+        old_path = Path(existing["rom_path"])
+        old_exists = old_path.exists()
+        if old_exists and existing["cover_path"] and existing["screenshot_path"]:
+            return False  # Nothing to repair
+        if old_exists:
+            rom_path = old_path  # A duplicate copy: keep the original path
 
     cover_path: Path | None = None
     screenshot_path: Path | None = None
@@ -76,26 +97,35 @@ def scan_file(rom_file: Path, repo: GameRepository | None = None) -> bool:
 
     display_title, region, extra_tags = parse_no_intro_name(official_name)
 
-    game_repo.upsert_game({
-        "sha1": sha1,
-        "rom_path": rom_file,
-        "internal_title": rom_header.title,
-        "official_name": official_name,
-        "display_title": display_title,
-        "region": region,
-        "extra_tags": extra_tags,
-        "has_battery": rom_header.has_battery,
-        "cover_path": cover_path,
-        "screenshot_path": screenshot_path,
-    })
+    try:
+        game_repo.upsert_game({
+            "sha1": sha1,
+            "rom_path": rom_path,
+            "internal_title": rom_header.title,
+            "official_name": official_name,
+            "display_title": display_title,
+            "region": region,
+            "extra_tags": extra_tags,
+            "has_battery": rom_header.has_battery,
+            "cover_path": cover_path,
+            "screenshot_path": screenshot_path,
+        })
+    except sqlite3.IntegrityError:
+            # Another ROM is already indexed under this path
+        print(f"[SKIP] Path already used by another game: {rom_file.name}")
+        raise ScanSkipped("path already used by another game") from err
     return True
 
+def find_roms(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.iterdir() if p.suffix.lower() == ".gb")
 
-def scan_folder(folder_path: Path, repo: GameRepository | None = None) -> int:
-    """Scan a folder for .gb ROMs and index new ones. Returns count of added games."""
-    game_repo = repo or GameRepository()
-    added = 0
-    for rom_file in sorted(folder_path.glob("*.gb")):
-        if scan_file(rom_file, game_repo):
-            added += 1
-    return added
+def scan_files(files: list[Path], repo: GameRepository, report: ScanReport) -> None:
+    """Scan the files one by one and record the progress in the report."""
+    report.total = len(files)
+    for rom_file in files:
+        try:
+            if scan_file(rom_file, repo):
+                report.added += 1
+        except Exception as err:  # One bad file must not stop the scan
+            report.failed.append(f"{rom_file.name}: {err}")
+        report.done += 1

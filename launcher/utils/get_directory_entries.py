@@ -23,9 +23,7 @@ def list_dir_entries(
 
     return folders_list,files_list
 
-ROMS_DIR = Path(__file__).resolve().parent.parent / "data"
 
-folders,files = list_dir_entries(ROMS_DIR, (".db"))
 
 
 
