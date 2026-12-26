@@ -129,3 +129,9 @@ def scan_files(files: list[Path], repo: GameRepository, report: ScanReport) -> N
         except Exception as err:  # One bad file must not stop the scan
             report.failed.append(f"{rom_file.name}: {err}")
         report.done += 1
+
+def scan_folder(folder_path: Path, repo: GameRepository | None = None) -> int:
+    """Scan a folder and return the number of added games."""
+    report = ScanReport()
+    scan_files(find_roms(folder_path), repo or GameRepository(), report)
+    return report.added
