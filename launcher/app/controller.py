@@ -1,4 +1,6 @@
 """User actions: change the state, then refresh the view."""
+from pathlib import Path
+
 from launcher.app.emulator import EmulatorSession
 from launcher.app.library import load_games, sort_games
 from launcher.app.view import View
@@ -117,7 +119,10 @@ class Controller:
     def activate_browser_item(self, index: int) -> None:
         folders = self.browser.folders_list
         if index < len(folders):
-            self.browser.current_path = folders[index]
+            folder = folders[index]
+            if folder == Path(".."):
+                folder = self.browser.current_path.parent
+            self.browser.current_path = folder
             self.browser.selected_index = 0
             self.refresh_directory()
         else:
