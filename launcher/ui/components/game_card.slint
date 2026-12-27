@@ -7,8 +7,14 @@ export component GameCard inherits Rectangle {
     in property <bool> show_info_bar: true;
     callback clicked();
 
-    width: is_selected ? 250px : 200px;
-    height: is_selected ? 250px : 200px;
+    
+    in property <length> base_size: 200px;
+    width: root.is_selected ? root.base_size + 28px : root.base_size;
+    height: root.is_selected ? root.base_size + 40px : root.base_size;
+
+    animate width { duration: 150ms; easing: ease-out; }
+    animate height { duration: 150ms; easing: ease-out; }
+
     border-radius: 12px;
     clip:true;
 
@@ -19,10 +25,6 @@ export component GameCard inherits Rectangle {
     drop-shadow-blur: is_selected ? 18px: 0px;
     drop-shadow-color: is_selected ? Theme.accent-glow : transparent;
 
-    animate width, height {
-        duration: 150ms;
-        easing: ease-out;
-    }  
     if game.has_cover: Image {
         width: parent.width;
         height: parent.height;
@@ -39,7 +41,7 @@ export component GameCard inherits Rectangle {
             width: parent.width - 24px;
             text: game.title;
             color: Theme.text-primary;
-            font-size: 16px;
+            font-size: 16px * Theme.ui-scale;
             font-weight: 700;
             horizontal-alignment: center;
             vertical-alignment: center;
@@ -82,7 +84,7 @@ export component GameCard inherits Rectangle {
                 title_text := Text {
                     text: game.title;
                     color: #FFFFFF;
-                    font-size: 14px;
+                    font-size: 14px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                     height: parent.height;
@@ -114,7 +116,7 @@ export component GameCard inherits Rectangle {
             Text {
                 text: game.hours;
                 color: Theme.text-muted;
-                font-size: 12px;
+                font-size: 12px * Theme.ui-scale;
             }
         }
     }
@@ -124,7 +126,7 @@ export component GameCard inherits Rectangle {
         x: 0px;
         y: 0px;
         width: parent.width;
-        height: 18px;
+        height: 18px * Theme.ui-scale;
         background: #1a3a28E6;
         border-width: 1px;
         border-color: Theme.accent-glow;
@@ -132,7 +134,7 @@ export component GameCard inherits Rectangle {
         Text {
             text: "NEW TO LIBRARY";
             color: Theme.border-focus;
-            font-size: 9px;
+            font-size: 9px * Theme.ui-scale;
             font-weight: 700;
             letter-spacing: 1px;
             horizontal-alignment: center;

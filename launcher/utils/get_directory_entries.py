@@ -13,7 +13,7 @@ def list_dir_entries(
             folders_list.append(item)
         else:
             if allowed_extensions is not None:
-                if item.suffix.lower() in allowed_extensions:
+                if item.suffix and item.suffix.lower() in allowed_extensions:
                     files_list.append(item)
             else:
                 files_list.append(item)

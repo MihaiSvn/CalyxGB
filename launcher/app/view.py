@@ -1,6 +1,7 @@
 """Copies the Python state into the Slint window. Never changes the state."""
 from functools import lru_cache
 from pathlib import Path
+from datetime import datetime, timedelta
 
 import slint
 
@@ -37,6 +38,9 @@ class View:
         self._shown_games = None
         self._shown_grid = None
         self._shown_browser = None
+        self._clock_timer = slint.Timer()
+        self._clock_timer.start(slint.TimerMode.Repeated, timedelta(seconds=10), self._update_clock)
+        self._update_clock()
 
     def clear_image_cache(self) -> None:
         load_image.cache_clear()
@@ -166,3 +170,5 @@ class View:
             save_status=save_status,
             tech_line=" · ".join(part for part in tech if part),
         )
+    def _update_clock(self) -> None:
+        self.window.current_time = datetime.now().strftime("%H:%M")

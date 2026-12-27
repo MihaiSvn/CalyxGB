@@ -1,8 +1,10 @@
 import { Theme } from "../theme.slint";
 
 export component Header inherits Rectangle {
-    height: 40px;
+    height: 40px * Theme.ui-scale;
     background: #0A0D0B;
+
+    in property <string> current_time: "00:00";
 
     HorizontalLayout {
         padding-left: 16px;
@@ -12,15 +14,15 @@ export component Header inherits Rectangle {
         Text {
             text: "CalyxGB";
             color: Theme.border-focus;
-            font-size: 18px;
+            font-size: 20px * Theme.ui-scale;
             font-weight: 700;
             vertical-alignment: center;
         }
 
         Text {
-            text: "03:37";
-            color: Theme.text-muted;
-            font-size: 13px;
+            text: root.current_time;
+            color: Theme.text-light;
+            font-size: 15px * Theme.ui-scale;
             vertical-alignment: center;
         }
     }

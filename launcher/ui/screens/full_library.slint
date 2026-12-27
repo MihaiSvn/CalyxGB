@@ -18,17 +18,21 @@ export component FullLibrary inherits Rectangle {
     callback columns_changed(int); // Notify Python when window resizes
     callback recent_clicked();
 
-    property <length> min_card_size: 210px;
+    property <length> min_card_size: 220px;
     property <length> gap: 16px;
 
     background: transparent;
 
 
+
     VerticalLayout {
-        padding-left: 28px;
-        padding-right: 28px;
-        padding-top: 12px;
-        spacing: 14px;
+        padding-left: Theme.is-desktop ? 36px : 24px;
+        padding-right: Theme.is-desktop ? 36px : 24px;
+        padding-top: Theme.is-desktop ? 16px : 12px;
+        spacing: Theme.is-desktop ? 40px : 12px;
+
+        property <length> min_card_size: 210px;
+        property <length> gap: Theme.is-desktop ? 20px : 16px;
 
         // Toolbar
         HorizontalLayout {
@@ -43,14 +47,14 @@ export component FullLibrary inherits Rectangle {
                 Text {
                     text: "Full Library";
                     color: Theme.text-primary;
-                    font-size: 26px;
+                    font-size: 26px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                 }
 
                 // Sort pill button
                 Rectangle {
-                    height: 36px;
+                    height: 36px * Theme.ui-scale;
                     border-radius: 18px;
                     background: Theme.bg-surface;
                     border-width: root.toolbar_index == 0 ? 2px : 1px;
@@ -65,7 +69,7 @@ export component FullLibrary inherits Rectangle {
                         Text {
                             text: "Sort: " + root.sort_label;
                             color: Theme.text-primary;
-                            font-size: 13px;
+                            font-size: 13px * Theme.ui-scale;
                             vertical-alignment: center;
                         }
                     }
@@ -91,7 +95,7 @@ export component FullLibrary inherits Rectangle {
                         Text {
                             text: "Recent Games";
                             color: Theme.text-primary;
-                            font-size: 14px;
+                            font-size: 14px * Theme.ui-scale;
                             font-weight: 700;
                             vertical-alignment: center;
                         }
@@ -119,7 +123,7 @@ export component FullLibrary inherits Rectangle {
                     text: root.games.length + " games";
                     font-family: Theme.font-mono;
                     color: Theme.text-muted;
-                    font-size: 14px;
+                    font-size: 14px * Theme.ui-scale;
                     vertical-alignment: center;
                 }
 
@@ -143,7 +147,7 @@ export component FullLibrary inherits Rectangle {
                             Text {
                                 text: "⊞";
                                 color: root.is_grid_view ? Theme.accent : Theme.text-muted;
-                                font-size: 18px;
+                                font-size: 18px * Theme.ui-scale;
                                 horizontal-alignment: center;
                                 vertical-alignment: center;
                             }
@@ -156,7 +160,7 @@ export component FullLibrary inherits Rectangle {
                             Text {
                                 text: "≡";
                                 color: !root.is_grid_view ? Theme.accent : Theme.text-muted;
-                                font-size: 18px;
+                                font-size: 18px * Theme.ui-scale;
                                 horizontal-alignment: center;
                                 vertical-alignment: center;
                             }
@@ -173,10 +177,17 @@ export component FullLibrary inherits Rectangle {
 
         // Responsive scrollable grid
         if root.is_grid_view: scroll := ScrollView {
+            
+                init => {
+                    root.columns_changed(self.columns);
+                }
+
             vertical-stretch: 1;
 
+            
+
             // Available horizontal space for cards
-            property <length> available_w: self.width;
+            property <length> available_w: self.visible-width - 8px;
 
             // 800px screen (744px available) -> 3 cols; 1280px -> 5 cols; 1920px -> 8 cols
             property <int> columns: max(1, Math.floor((available_w + root.gap) / (root.min_card_size + root.gap)));
@@ -234,62 +245,61 @@ export component FullLibrary inherits Rectangle {
 
             // Table Header 
             HorizontalLayout {
-                padding-left: 10px;
-                padding-right: 16px;
-                spacing: 12px;
-                height: 24px;
+                padding-left: 10px * Theme.ui-scale;
+                padding-right: 16px * Theme.ui-scale + 6px; // 6px for scrollbar
+                spacing: 12px * Theme.ui-scale;
+                height: 24px * Theme.ui-scale;
 
                 //thumbnail
-                Rectangle {
-                    width: 30px;
-                }
+                Rectangle { width: 30px * Theme.ui-scale; } 
 
                 Text {
                     horizontal-stretch: 1;
                     text: "GAME TITLE";
                     font-family: Theme.font-mono;
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: 11px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                 }
 
                 Text {
-                    width: 84px;
+                    width: 84px * Theme.ui-scale;
                     text: "REGION";
                     font-family: Theme.font-mono;
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: 11px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
+                    horizontal-alignment: center;
                 }
 
                 Text {
-                    width: 72px;
+                    width: 72px * Theme.ui-scale;
                     text: "PLAYED";
                     font-family: Theme.font-mono;
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: 11px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                 }
 
                 Text {
-                    width: 86px;
+                    width: 86px * Theme.ui-scale;
                     text: "LAST PLAYED";
                     font-family: Theme.font-mono;
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: 11px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                 }
 
                 Text {
-                    width: 64px;
+                    width: 64px * Theme.ui-scale;
                     text: "SIZE";
                     font-family: Theme.font-mono;
                     color: Theme.text-muted;
-                    font-size: 11px;
+                    font-size: 11px * Theme.ui-scale;
                     font-weight: 700;
                     vertical-alignment: center;
                 }
@@ -299,7 +309,10 @@ export component FullLibrary inherits Rectangle {
             ListView {
                 vertical-stretch: 1;
 
-                property <length> row_stride: 46px + 6px; // GameListRow height + VerticalLayout spacing
+                property <length> row_h: 46px * Theme.ui-scale;
+                property <length> row_gap: 6px * Theme.ui-scale;
+                property <length> row_stride: row_h + row_gap;
+
                 property <length> max_scroll: max(0px, self.content-height - self.height);
 
                 property <int> _sel: root.selected_index;
@@ -313,7 +326,7 @@ export component FullLibrary inherits Rectangle {
 
                     // The loop must be a direct child of ListView to be virtualized
                     for game[idx] in root.games: Rectangle {
-                        height: 52px;
+                        height: row_h + row_gap;
 
                         GameListRow {
                             y: 0;
