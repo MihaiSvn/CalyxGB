@@ -205,13 +205,19 @@ export component MainWindow inherits Window {
             current_time: root.current_time;
         }
 
-        //main screen
+       //main screen
         Rectangle {
             vertical-stretch: 1;
             clip: true;
+
             // RECENTLY PLAYED
-            if root.current_screen == "recently_played": RecentlyPlayed {
-                vertical-stretch: 1;
+            RecentlyPlayed {
+                x: 0;
+                width: parent.width;
+                height: parent.height;
+                y: root.current_screen == "full_library" ? -parent.height : 0px;
+                visible: self.y > -parent.height && self.y < parent.height;
+
                 games: root.games;
                 selected_index <=> root.selected_index;
 
@@ -222,13 +228,24 @@ export component MainWindow inherits Window {
 
                 game_info_clicked => { root.input_event("E"); }
                 full_library_clicked => { root.input_event("D"); }
+
+                animate y {
+                    // duration: Theme.is-desktop ? 260ms : 0ms;
+                    duration: 240ms;
+                    easing: cubic-bezier(0.22, 1, 0.36, 1);
+                }
             }
 
             // FULL LIBRARY
-            if root.current_screen == "full_library": FullLibrary {
+            FullLibrary {
+                x: 0;
+                width: parent.width;
+                height: parent.height;
+                y: root.current_screen == "full_library" ? 0px : parent.height;
+                visible: self.y > -parent.height && self.y < parent.height;
+
                 toolbar_index: root.library_toolbar_index;
                 recent_clicked => { root.library_recent_clicked(); }
-                vertical-stretch: 1;
                 games: root.games;
                 selected_index: root.library_index;
                 sort_label: root.library_sort_label;
@@ -238,8 +255,13 @@ export component MainWindow inherits Window {
                 sort_clicked => { root.library_sort_clicked(); }
                 toggle_view_clicked => { root.library_toggle_view_clicked(); }
                 columns_changed(cols) => { root.library_columns_changed(cols); }
-            }
 
+                animate y {
+                    // duration: Theme.is-desktop ? 260ms : 0ms;
+                    duration: 240ms;
+                    easing: cubic-bezier(0.22, 1, 0.36, 1);
+                }
+            }
         }
       
         // Footer
