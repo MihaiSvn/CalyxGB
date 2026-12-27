@@ -12,6 +12,23 @@ export struct GameItem {
     size: string,        // ex: "2 MB", "256 KB"
 }
 
+export struct GameInfo {
+    title: string,
+    platform: string,
+    region: string,
+    cover: image,
+    has_cover: bool,
+    screenshot: image,
+    has_screenshot: bool,
+    playtime: string,
+    sessions: int,
+    last_played: string,
+    has_battery: bool,
+    save_path: string,
+    save_status: string,
+    tech_line: string,
+}
+
 export struct File {
     name: string,
     size: string,

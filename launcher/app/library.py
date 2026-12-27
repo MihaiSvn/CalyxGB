@@ -12,10 +12,7 @@ def sort_games(games: list, mode: SortMode) -> list:
 
 
 def load_games(repo, state) -> list:
-    """Fetch the games that belong to the current screen."""
-    screen = state.current_screen
-    if screen == Screen.FILE_BROWSER:
-        screen = state.previous_screen
-    if screen == Screen.FULL_LIBRARY:
+    # The bottom of the stack is the main screen, even when a modal is open
+    if state.screen_stack[0] == Screen.FULL_LIBRARY:
         return sort_games(repo.get_all_games(), state.library_sort_mode)
     return repo.get_recently_played()

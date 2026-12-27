@@ -22,6 +22,7 @@ class ScanReport:
         self.done = 0
         self.added = 0
         self.failed: list[str] = []
+        self.added_names: list[str] = []
 
 
 def parse_no_intro_name(raw_name: str) -> tuple[str, str | None, str | None]:
@@ -52,13 +53,11 @@ def scan_file(rom_file: Path, repo: GameRepository | None = None) -> bool:
         return False
 
     if rom_file.stat().st_size > MAX_ROM_SIZE_BYTES:
-        print(f"[SKIP] Too large for a GB ROM: {rom_file.name}")
         raise ScanSkipped("too large")
 
     try:
         rom_header = parse_rom_header(rom_file)
     except InvalidRomError as err:
-        print(f"[SKIP] Invalid ROM header: {err}")
         raise ScanSkipped("invalid ROM header") from err
 
     sha1 = compute_sha1(rom_file)
@@ -67,7 +66,7 @@ def scan_file(rom_file: Path, repo: GameRepository | None = None) -> bool:
     if existing:
         old_path = Path(existing["rom_path"])
         old_exists = old_path.exists()
-        if old_exists and existing["cover_path"] and existing["screenshot_path"]:
+        if old_exists and existing["cover_path"] and existing["screenshot_path"] and Path(existing["cover_path"]).is_file() and Path(existing["screenshot_path"]).is_file():
             return False  # Nothing to repair
         if old_exists:
             rom_path = old_path  # A duplicate copy: keep the original path
@@ -107,14 +106,18 @@ def scan_file(rom_file: Path, repo: GameRepository | None = None) -> bool:
             "region": region,
             "extra_tags": extra_tags,
             "has_battery": rom_header.has_battery,
+            "cgb_support": rom_header.cgb_support,
+            "mbc_name": rom_header.mbc_name,
+            "rom_size_bytes": rom_header.rom_size_bytes,
+            "ram_size_bytes": rom_header.ram_size_bytes,
+            "licensee_code": rom_header.licensee_code,
             "cover_path": cover_path,
             "screenshot_path": screenshot_path,
         })
-    except sqlite3.IntegrityError:
-            # Another ROM is already indexed under this path
-        print(f"[SKIP] Path already used by another game: {rom_file.name}")
+    except sqlite3.IntegrityError as err:
+        # Another ROM is already indexed under this path
         raise ScanSkipped("path already used by another game") from err
-    return True
+    return existing is None
 
 def find_roms(folder: Path) -> list[Path]:
     return sorted(p for p in folder.iterdir() if p.suffix.lower() == ".gb")
@@ -126,6 +129,7 @@ def scan_files(files: list[Path], repo: GameRepository, report: ScanReport) -> N
         try:
             if scan_file(rom_file, repo):
                 report.added += 1
+                report.added_names.append(rom_file.stem)
         except Exception as err:  # One bad file must not stop the scan
             report.failed.append(f"{rom_file.name}: {err}")
         report.done += 1

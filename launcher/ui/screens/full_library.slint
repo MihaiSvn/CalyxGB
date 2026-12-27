@@ -10,11 +10,13 @@ export component FullLibrary inherits Rectangle {
     in property <int> selected_index: 0;
     in property <string> sort_label: "Recently Played";
     in property <bool> is_grid_view: true;
+    in property <int> toolbar_index: -1;
 
     callback game_clicked(int);
     callback sort_clicked();
     callback toggle_view_clicked();
     callback columns_changed(int); // Notify Python when window resizes
+    callback recent_clicked();
 
     property <length> min_card_size: 210px;
     property <length> gap: 16px;
@@ -50,9 +52,9 @@ export component FullLibrary inherits Rectangle {
                 Rectangle {
                     height: 36px;
                     border-radius: 18px;
-                    background: #141e19; // sau Theme.bg-surface
-                    border-width: 1px;
-                    border-color: #2d4237; // sau Theme.border-default
+                    background: Theme.bg-surface;
+                    border-width: root.toolbar_index == 0 ? 2px : 1px;
+                    border-color: root.toolbar_index == 0 ? Theme.border-focus : Theme.border-default;
 
                     HorizontalLayout {
                         padding-left: 14px;
@@ -65,13 +67,6 @@ export component FullLibrary inherits Rectangle {
                             color: Theme.text-primary;
                             font-size: 13px;
                             vertical-alignment: center;
-                        }
-
-                        ControlHint {
-                            key_label: "Select";
-                            action_label: "";
-                            is_pill: true;
-                            accent: false;
                         }
                     }
 
@@ -86,9 +81,43 @@ export component FullLibrary inherits Rectangle {
             HorizontalLayout {
                 spacing: 12px;
                 alignment: end;
+                            
+                Rectangle {
+                    width: recent.preferred-width;
 
+                    recent := HorizontalLayout {
+                        spacing: 8px;
+
+                        Text {
+                            text: "Recent Games";
+                            color: Theme.text-primary;
+                            font-size: 14px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+
+                        // Up chevron
+                        Path {
+                            width: 12px;
+                            height: 7px;
+                            y: (parent.height - self.height) / 2;
+                            viewbox-width: 12;
+                            viewbox-height: 7;
+                            commands: "M1 6 L6 1 L11 6";
+                            stroke: Theme.text-primary;
+                            stroke-width: 1.5px;
+                        }
+                    }
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.recent_clicked(); }
+                    }
+                }
+                
                 Text {
                     text: root.games.length + " games";
+                    font-family: Theme.font-mono;
                     color: Theme.text-muted;
                     font-size: 14px;
                     vertical-alignment: center;
@@ -100,8 +129,8 @@ export component FullLibrary inherits Rectangle {
                     height: 38px;
                     border-radius: Theme.radius-sm;
                     background: Theme.bg-surface;
-                    border-width: 1px;
-                    border-color: Theme.border-default;
+                    border-width: root.toolbar_index == 1 ? 2px : 1px;
+                    border-color: root.toolbar_index == 1 ? Theme.border-focus : Theme.border-default;
 
                     HorizontalLayout {
                         padding: 3px;
@@ -218,6 +247,7 @@ export component FullLibrary inherits Rectangle {
                 Text {
                     horizontal-stretch: 1;
                     text: "GAME TITLE";
+                    font-family: Theme.font-mono;
                     color: Theme.text-muted;
                     font-size: 11px;
                     font-weight: 700;
@@ -227,6 +257,7 @@ export component FullLibrary inherits Rectangle {
                 Text {
                     width: 84px;
                     text: "REGION";
+                    font-family: Theme.font-mono;
                     color: Theme.text-muted;
                     font-size: 11px;
                     font-weight: 700;
@@ -236,6 +267,7 @@ export component FullLibrary inherits Rectangle {
                 Text {
                     width: 72px;
                     text: "PLAYED";
+                    font-family: Theme.font-mono;
                     color: Theme.text-muted;
                     font-size: 11px;
                     font-weight: 700;
@@ -245,6 +277,7 @@ export component FullLibrary inherits Rectangle {
                 Text {
                     width: 86px;
                     text: "LAST PLAYED";
+                    font-family: Theme.font-mono;
                     color: Theme.text-muted;
                     font-size: 11px;
                     font-weight: 700;
@@ -254,6 +287,7 @@ export component FullLibrary inherits Rectangle {
                 Text {
                     width: 64px;
                     text: "SIZE";
+                    font-family: Theme.font-mono;
                     color: Theme.text-muted;
                     font-size: 11px;
                     font-weight: 700;

@@ -1,15 +1,24 @@
 
-import { GameItem, File } from "models.slint";
+import { GameItem, File, GameInfo } from "models.slint"; // replaces the old line
+import { GameInfoModal } from "screens/game_info.slint";
 import { GameCard } from "components/game_card.slint";
 import { Header } from "components/header.slint";
 import { Footer } from "components/footer.slint";
 import { InputHandler } from "components/input_handler.slint";
-import { FileBrowser } from "components/file_browser.slint";
+import { FileBrowser } from "screens/file_browser.slint";
 import { Theme } from "theme.slint";
 import { FullLibrary } from "screens/full_library.slint";
 import { RecentlyPlayed } from "screens/recently_played.slint";
 
+import "./assets/fonts/Inter-Regular.ttf";
+import "./assets/fonts/Inter-SemiBold.ttf";
+import "./assets/fonts/Inter-Bold.ttf";
+import "./assets/fonts/JetBrainsMono-Medium.ttf";
+import "./assets/fonts/JetBrainsMono-Bold.ttf";
+
 export component MainWindow inherits Window {
+    default-font-family: Theme.font-sans;
+
     width: 800px;
     height: 480px;
     background: #0E1210;
@@ -31,10 +40,13 @@ export component MainWindow inherits Window {
     in property <string> scan_status;
     in-out property <string> scan_summary;
 
+    in property <string> pick_title;
+
     callback item_selected_in_browser(int);
     callback scan_folder();
     callback close-file-browser();
     callback toggle_filter();
+    callback game_info_action(int);
 
 
     // FULL LIST SCREEN
@@ -42,17 +54,28 @@ export component MainWindow inherits Window {
     in property <int> library_index: 0;
     in property <string> library_sort_label: "Recently Played";
     in property <bool> library_is_grid: true;
+    in property <int> library_toolbar_index: -1;
 
     callback library_game_clicked(int);
     callback library_sort_clicked();
     callback library_toggle_view_clicked();
     callback library_columns_changed(int);
+    callback library_recent_clicked();
+
+
+    // GAME INFO 
+    in property <bool> show_game_info: false;
+    in property <GameInfo> game_info;
+    in property <int> game_info_index: 0;
+    callback close_game_info();
+
 
     //data that comes from python
 
     in property <[GameItem]> games;
 
     callback input_event(string);
+    callback recent_game_clicked(int);
 
     InputHandler {
         width: parent.width;
@@ -149,37 +172,66 @@ export component MainWindow inherits Window {
 
     //the screen in general
     VerticalLayout {
+        width: 100%;
+        height: 100%;
+        padding: 0px;
+        spacing: 0px;
+
         //header
-        Header {}
+        Header {
+            vertical-stretch: 0;
+        }
 
         //main screen
-        // RECENTLY PLAYED
-        if root.current_screen == "recently_played": RecentlyPlayed {
+        Rectangle {
             vertical-stretch: 1;
-            games: root.games;
-            selected_index <=> root.selected_index;
+            clip: true;
+            // RECENTLY PLAYED
+            if root.current_screen == "recently_played": RecentlyPlayed {
+                vertical-stretch: 1;
+                games: root.games;
+                selected_index <=> root.selected_index;
 
-            game_clicked(idx) => {
-                root.selected_index = idx;
+                game_clicked(idx) => {
+                    root.selected_index = idx;
+                    root.recent_game_clicked(idx);
+                }
+
+                game_info_clicked => { root.input_event("E"); }
+                full_library_clicked => { root.input_event("D"); }
             }
+
+            // FULL LIBRARY
+            if root.current_screen == "full_library": FullLibrary {
+                toolbar_index: root.library_toolbar_index;
+                recent_clicked => { root.library_recent_clicked(); }
+                vertical-stretch: 1;
+                games: root.games;
+                selected_index: root.library_index;
+                sort_label: root.library_sort_label;
+                is_grid_view: root.library_is_grid;
+
+                game_clicked(idx) => { root.library_game_clicked(idx); }
+                sort_clicked => { root.library_sort_clicked(); }
+                toggle_view_clicked => { root.library_toggle_view_clicked(); }
+                columns_changed(cols) => { root.library_columns_changed(cols); }
+            }
+
         }
-
-        // FULL LIBRARY
-        if root.current_screen == "full_library": FullLibrary {
-            vertical-stretch: 1;
-            games: root.games;
-            selected_index: root.library_index;
-            sort_label: root.library_sort_label;
-            is_grid_view: root.library_is_grid;
-
-            game_clicked(idx) => { root.library_game_clicked(idx); }
-            sort_clicked => { root.library_sort_clicked(); }
-            toggle_view_clicked => { root.library_toggle_view_clicked(); }
-            columns_changed(cols) => { root.library_columns_changed(cols); }
-        }
-
+      
         // Footer
-        Footer {}
+        Footer {
+            vertical-stretch: 0;
+            a_label: root.current_screen == "full_library" && root.library_toolbar_index >= 0
+                ? "Select"
+                : "Play";
+            b_label: root.current_screen == "recently_played"
+                ? (root.selected_index > 0 ? "First" : "") 
+                // HERE IT SHOULD BE COLUMNS-1, NOT 0
+                : (root.library_toolbar_index>-1 ? "Back" : (root.library_index > 0 ? "Top" : "") );
+            select_label: root.library_toolbar_index >= 0 ? "" : "Game Info";
+            start_label: "Add Game";
+        }
     }
 
     // if root.show-add-dialog: AddGameDialog {
@@ -195,6 +247,7 @@ export component MainWindow inherits Window {
         directories: root.directories-list;
         selected_index: root.browser_index;
         show_all_files: root.show_all_files;
+        pick_title: root.pick_title;
 
         item_selected(idx) => {root.item_selected_in_browser(idx)}
         scan_folder => {root.scan_folder()}
@@ -202,7 +255,12 @@ export component MainWindow inherits Window {
         toggle_filter => {root.toggle_filter()}
     }
 
- 
+    if root.show_game_info: GameInfoModal {
+        info: root.game_info;
+        close => { root.close_game_info(); }
+        selected_button: root.game_info_index;
+        action(idx) => { root.game_info_action(idx); }
+    }
 
     if root.is_scanning || root.scan_summary != "": Rectangle {
         background: #000000dd;
