@@ -34,9 +34,11 @@ component Tag inherits Rectangle {
     border-width: 1px;
     border-color: root.accent ? #2f6b47 : Theme.border-default;
     background: root.accent ? #173324 : #17281f;
+
     HorizontalLayout {
         padding-left: 8px;
         padding-right: 8px;
+
         Text {
             text: root.text;
             color: root.accent ? #a7f3c0 : Theme.text-light;
@@ -55,14 +57,29 @@ component Stat inherits Rectangle {
     horizontal-stretch: 1;
     preferred-width: 0px; // Equal columns
 
-    if root.divider: Rectangle { x: 0; width: 1px; background: #2d4237; }
+    if root.divider: Rectangle {
+        x: 0;
+        width: 1px;
+        background: #2d4237;
+    }
 
     VerticalLayout {
         padding: 10px;
         padding-left: 12px;
         spacing: 5px;
-        Text { text: root.label; color: Theme.text-muted; font-size: 13px; }
-        Detail { text: root.value; color: Theme.text-primary; font-size: 14px; font-weight: 700; }
+
+        Text {
+            text: root.label;
+            color: Theme.text-muted;
+            font-size: 13px;
+        }
+
+        Detail {
+            text: root.value;
+            color: Theme.text-primary;
+            font-size: 14px;
+            font-weight: 700;
+        }
     }
 }
 
@@ -86,8 +103,21 @@ component ActionButton inherits Rectangle {
         padding-right: 8px;
         spacing: 5px;
         alignment: center;
-        Icon { commands: root.icon; tint: root.tint; y: (parent.height - self.height) / 2; }
-        Text { text: root.text; color: root.tint; font-size: 14px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+
+        Icon {
+            commands: root.icon;
+            tint: root.tint;
+            y: (parent.height - self.height) / 2;
+        }
+
+        Text {
+            text: root.text;
+            color: root.tint;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
     }
 
     TouchArea {
@@ -106,8 +136,10 @@ export component GameInfoModal inherits Rectangle {
     in property <int> selected_button: 0; // -1 is the close button
     callback close();
     callback action(int);
+    in property <bool> use_keys;
 
     background: #000000b0;
+
     TouchArea { } // Block clicks on the screen underneath
 
     Rectangle {
@@ -135,8 +167,16 @@ export component GameInfoModal inherits Rectangle {
                         border-radius: 10px;
                         clip: true;
                         background: Theme.bg-surface;
-                        if root.info.has_cover: Image { width: 100%; height: 100%; source: root.info.cover; image-fit: cover; }
-                        if !root.info.has_cover: Text { text: "No box art"; color: Theme.text-muted; }
+                        if root.info.has_cover: Image {
+                            width: 100%;
+                            height: 100%;
+                            source: root.info.cover;
+                            image-fit: cover;
+                        }
+                        if !root.info.has_cover: Text {
+                            text: "No box art";
+                            color: Theme.text-muted;
+                        }
                     }
 
                     Rectangle {
@@ -159,33 +199,69 @@ export component GameInfoModal inherits Rectangle {
                     HorizontalLayout {
                         spacing: 7px;
                         alignment: start;
+
                         Icon {
                             commands: "M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 M12 11 L12 17 M12 7 L12 8";
                             tint: Theme.accent;
                             y: (parent.height - self.height) / 2;
                         }
-                        Text { text: "GAME INFO"; font-family: Theme.font-mono; color: Theme.accent; font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+
+                        Text {
+                            text: "GAME INFO";
+                            font-family: Theme.font-mono;
+                            color: Theme.accent;
+                            font-size: 12px;
+                            font-weight: 700;
+                            letter-spacing: 2px;
+                        }
                     }
 
                     // The right padding keeps the title clear of the close button
                     HorizontalLayout {
                         padding-right: 44px;
-                        Text { text: root.info.title; color: Theme.text-primary; font-size: 23px; font-weight: 700; wrap: word-wrap; }
+
+                        Text {
+                            text: root.info.title;
+                            color: Theme.text-primary;
+                            font-size: 23px;
+                            font-weight: 700;
+                            wrap: word-wrap;
+                        }
                     }
 
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
-                        Tag { text: root.info.platform; accent: true; }
-                        Tag { text: root.info.region; }
+
+                        Tag {
+                            text: root.info.platform;
+                            accent: true;
+                        }
+
+                        Tag {
+                            text: root.info.region;
+                        }
                     }
 
                     Box {
                         height: 60px;
+
                         HorizontalLayout {
-                            Stat { label: "Time played"; value: root.info.playtime; divider: false; }
-                            Stat { label: "Sessions"; value: root.info.sessions; }
-                            Stat { label: "Last played"; value: root.info.last_played; }
+                            Stat {
+                                label: "Time played";
+                                value: root.info.playtime;
+                                divider: false;
+                            }
+
+                            Stat {
+                                label: "Sessions";
+                                value: root.info.sessions;
+                            }
+
+                            Stat {
+                                label: "Last played";
+                                value: root.info.last_played;
+                            }
                         }
                     }
 
@@ -197,12 +273,20 @@ export component GameInfoModal inherits Rectangle {
                             HorizontalLayout {
                                 spacing: 7px;
                                 alignment: start;
+
                                 Icon {
                                     commands: "M4 3 L17 3 L21 7 L21 21 L3 21 L3 3 Z M7 3 L7 9 L15 9 L15 3 M7 21 L7 14 L17 14 L17 21";
                                     tint: Theme.accent;
                                     y: (parent.height - self.height) / 2;
                                 }
-                                Text { text: "Cartridge save:"; color: Theme.text-primary; font-size: 14px; font-weight: 700; }
+
+                                Text {
+                                    text: "Cartridge save:";
+                                    color: Theme.text-primary;
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                }
+
                                 Text {
                                     text: root.info.has_battery ? "Yes" : "No";
                                     color: root.info.has_battery ? Theme.accent : Theme.text-muted;
@@ -213,13 +297,27 @@ export component GameInfoModal inherits Rectangle {
 
                             if root.info.has_battery: HorizontalLayout {
                                 spacing: 12px;
-                                Detail { text: root.info.save_path; color: Theme.text-light; overflow: elide; horizontal-stretch: 1; }
-                                Detail { text: root.info.save_status; }
+
+                                Detail {
+                                    text: root.info.save_path;
+                                    color: Theme.text-light;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                }
+
+                                Detail {
+                                    text: root.info.save_status;
+                                }
                             }
                         }
                     }
 
-                    Detail { text: root.info.tech_line; font-family: Theme.font-mono; overflow: elide; horizontal-alignment: left; }
+                    Detail {
+                        text: root.info.tech_line;
+                        font-family: Theme.font-mono;
+                        overflow: elide;
+                        horizontal-alignment: left;
+                    }
                 }
             }
 
@@ -231,24 +329,28 @@ export component GameInfoModal inherits Rectangle {
                 padding-right: 12px;
                 spacing: 8px;
                 alignment: space-between;
+
                 ActionButton {
                     text: "Change cover";
                     icon: "M3 3 L21 3 L21 21 L3 21 Z M3 17 L9 11 L19 21 M15 8 L17 8";
                     selected: root.selected_button == 0;
                     clicked => { root.action(0); }
                 }
+
                 ActionButton {
                     text: "Change background";
                     icon: "M2 4 L22 4 L22 17 L2 17 Z M8 21 L16 21 M12 17 L12 21";
                     selected: root.selected_button == 1;
                     clicked => { root.action(1); }
                 }
+
                 ActionButton {
                     text: "Restore official art";
                     icon: "M4 12 A8 8 0 1 0 7 6 M4 3 L4 8 L9 8";
                     selected: root.selected_button == 2;
                     clicked => { root.action(2); }
                 }
+
                 ActionButton {
                     text: "Remove from library";
                     icon: "M3 6 L21 6 M9 6 L9 3 L15 3 L15 6 M5 6 L6 21 L18 21 L19 6 M10 10 L10 17 M14 10 L14 17";
@@ -265,8 +367,20 @@ export component GameInfoModal inherits Rectangle {
                 padding-left: 20px;
                 spacing: 18px;
                 alignment: start;
-                ControlHint { key_label: "A"; action_label: "Select"; accent: true; }
-                ControlHint { key_label: "B"; action_label: "Close"; }
+
+                ControlHint {
+                    key_label: root.use_keys ? "Enter" : "A";
+                    is_pill: root.use_keys || self.key_label == "Select" || self.key_label == "Start";
+                    is_key: root.use_keys;
+                    action_label: "Select";
+                    accent: true;
+                }
+
+                ControlHint {
+                    key_label: root.use_keys ? "Esc" : "B";
+                    action_label: "Close";
+                    is_key: root.use_keys;
+                }
             }
         }
 

@@ -42,6 +42,9 @@ export component MainWindow inherits Window {
 
     in property <string> pick_title;
 
+    in property <bool> use_keys: true;
+
+
     callback item_selected_in_browser(int);
     callback scan_folder();
     callback close-file-browser();
@@ -55,7 +58,8 @@ export component MainWindow inherits Window {
     in property <string> library_sort_label: "Recently Played";
     in property <bool> library_is_grid: true;
     in property <int> library_toolbar_index: -1;
-
+    in property <int> library_columns: 3;
+    
     callback library_game_clicked(int);
     callback library_sort_clicked();
     callback library_toggle_view_clicked();
@@ -221,6 +225,8 @@ export component MainWindow inherits Window {
       
         // Footer
         Footer {
+            use_keys: root.use_keys ;
+
             vertical-stretch: 0;
             a_label: root.current_screen == "full_library" && root.library_toolbar_index >= 0
                 ? "Select"
@@ -228,7 +234,7 @@ export component MainWindow inherits Window {
             b_label: root.current_screen == "recently_played"
                 ? (root.selected_index > 0 ? "First" : "") 
                 // HERE IT SHOULD BE COLUMNS-1, NOT 0
-                : (root.library_toolbar_index>-1 ? "Back" : (root.library_index > 0 ? "Top" : "") );
+                : (root.library_toolbar_index>-1 ? "Back" : (root.library_index > root.library_columns - 1 ? "Top" : "") );
             select_label: root.library_toolbar_index >= 0 ? "" : "Game Info";
             start_label: "Add Game";
         }
@@ -242,6 +248,7 @@ export component MainWindow inherits Window {
     // }
 
     if root.show-file-browser: FileBrowser {
+        use_keys: root.use_keys;
         current_path: root.current_path;
         files: root.files-list;
         directories: root.directories-list;
@@ -257,6 +264,7 @@ export component MainWindow inherits Window {
 
     if root.show_game_info: GameInfoModal {
         info: root.game_info;
+        use_keys: root.use_keys;
         close => { root.close_game_info(); }
         selected_button: root.game_info_index;
         action(idx) => { root.game_info_action(idx); }

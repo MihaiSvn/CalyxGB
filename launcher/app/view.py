@@ -58,7 +58,7 @@ class View:
         window.show_all_files = browser.show_all
         window.game_info_index = state.game_info_index
         window.library_toolbar_index = state.library_toolbar_index
-        
+        window.library_columns = state.library_columns
         window.pick_title = {
             "custom_cover_path": "Choose box art",
             "custom_screenshot_path": "Choose background",

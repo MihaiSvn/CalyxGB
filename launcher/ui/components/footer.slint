@@ -8,6 +8,8 @@ export component Footer inherits Rectangle {
     in property <string> select_label: "Game Info";
     in property <string> start_label: "Add Game";
 
+    in property <bool> use_keys;
+
     height: 36px;
     background: #0A0D0B;
 
@@ -30,14 +32,17 @@ export component Footer inherits Rectangle {
             alignment: start;
 
             ControlHint {
-                key_label: "A";
+                key_label: root.use_keys ? "Enter" : "A";
+                is_pill: root.use_keys || self.key_label == "Select" || self.key_label == "Start";
                 action_label: root.a_label;
                 accent: true;
+                is_key: root.use_keys;
             }
 
             if root.b_label != "": ControlHint {
-                key_label: "B";
+                key_label: root.use_keys ? "Esc" : "B";
                 action_label: root.b_label;
+                is_key: root.use_keys;
             }
         }
 
@@ -47,15 +52,17 @@ export component Footer inherits Rectangle {
             alignment: end;
 
             ControlHint {
-                key_label: "Select";
+                key_label: root.use_keys ? "E" : "Select";
                 action_label: "Game Info";
                 is_pill: true;
+                is_key: root.use_keys;
             }
 
             ControlHint {
-                key_label: "Start";
+                key_label: root.use_keys ? "S" : "Start";
                 action_label: "Add Game";
                 is_pill: true;
+                is_key: root.use_keys;
             }
         }
     }

@@ -4,6 +4,7 @@ from pathlib import Path
 import slint
 
 from launcher.app.controller import Controller
+from launcher.app.gamepad import GamepadReader
 
 UI_PATH = Path(__file__).parent / "ui" / "main.slint"
 
@@ -13,7 +14,9 @@ def main() -> None:
     window = slint_ui.MainWindow()
     controller = Controller(slint_ui, window)
 
-    window.input_event = controller.on_input
+    window.input_event = controller.on_keyboard # FOR KEYBOARD INPUT (LINKS CALLBACK FUNCTION IN MAIN.SLINT DIRECTLY AND CAN SEND INPUT DIRECTLY)
+    gamepad = GamepadReader(controller.on_gamepad) # FOR GAMEPAD (GOES THROUGH THE MECHANISM OF READING THE FIFO)
+
 
     window.library_columns_changed = controller.set_grid_columns
     window.library_game_clicked = controller.launch_at

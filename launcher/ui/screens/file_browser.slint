@@ -14,6 +14,8 @@ export component FileBrowser inherits Rectangle {
     in property <bool> show_all_files: false;
     in property <string> pick_title;
 
+    in property <bool> use_keys;
+
     callback item_selected(int);
     callback scan_folder();
     callback close();
@@ -38,8 +40,8 @@ export component FileBrowser inherits Rectangle {
         border-color: Theme.bg-selected;
         clip: true;
 
-        TouchArea {}
-        
+        TouchArea { }
+
         VerticalLayout {
             padding: 18px;
             spacing: 12px;
@@ -86,7 +88,7 @@ export component FileBrowser inherits Rectangle {
                     // Close button
                     CloseButton {
                         is_selected: root.selected_index == -1;
-                        clicked => {root.close()}
+                        clicked => { root.close() }
                     }
                 }
 
@@ -188,7 +190,7 @@ export component FileBrowser inherits Rectangle {
                 border-width: 1px;
                 border-color: #1f3328;
                 clip: true;
-                
+
                 ScrollView {
 
                     property <length> row_stride: 44px;
@@ -199,11 +201,13 @@ export component FileBrowser inherits Rectangle {
                         : -clamp(
                             root.selected_index * row_stride - (self.height / 2) + (row_stride / 2),
                             0px,
-                            max_scroll
-                        );
+                            max_scroll);
 
                     content-y: target_y;
-                    animate content-y { duration: 120ms; easing: ease-out; }
+                    animate content-y {
+                        duration: 120ms;
+                        easing: ease-out;
+                    }
 
                     VerticalLayout {
                         padding: 6px;
@@ -237,12 +241,35 @@ export component FileBrowser inherits Rectangle {
                     spacing: 16px;
                     alignment: start;
 
-                    ControlHint { key_label: "A"; action_label: "Open / Select"; accent: true; }
-                    ControlHint { key_label: "B"; action_label: "Back"; }
-                    if root.pick_title == "": ControlHint { key_label: "Start"; action_label: "Scan Folder"; accent: true; is_pill: true; }
+                    ControlHint {
+                        key_label: root.use_keys ? "Enter" : "A";
+                        action_label: "Open / Select";
+                        accent: true;
+                        is_pill: root.use_keys || self.key_label == "Select" || self.key_label == "Start";
+                        is_key: root.use_keys;
+                    }
+
+                    ControlHint {
+                        key_label: root.use_keys ? "Esc" : "B";
+                        action_label: "Back";
+                        is_key: root.use_keys;
+                    }
+
+                    if root.pick_title == "": ControlHint {
+                        key_label: root.use_keys ? "S" : "Start";
+                        action_label: "Scan Folder";
+                        accent: true;
+                        is_pill: true;
+                        is_key: root.use_keys;
+                    }
                 }
 
-                ControlHint { key_label: "Select"; action_label: "Cancel"; is_pill: true; }
+                ControlHint {
+                    key_label: root.use_keys ? "E" : "Select";
+                    action_label: "Cancel";
+                    is_pill: true;
+                    is_key: root.use_keys;
+                }
             }
         }
     }

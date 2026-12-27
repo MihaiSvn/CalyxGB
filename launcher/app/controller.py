@@ -31,6 +31,12 @@ class Controller:
 
     # ---------- Input ----------
 
+    def on_keyboard(self,code:str) -> None:
+        self.window.use_keys = True
+        self.on_input(code)
+    def on_gamepad(self,code:str)->None:
+        self.window.use_keys = False
+        self.on_input(code)
     def on_input(self, code: str) -> None:
         if self.state.is_game_running or self.scan_task.busy:
             return
