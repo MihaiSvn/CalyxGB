@@ -171,7 +171,7 @@ class GameRepository:
                 """
                 SELECT * FROM games
                 WHERE last_played IS NOT NULL OR added_at IS NOT NULL
-                ORDER BY COALESCE(last_played, added_at) DESC
+                ORDER BY last_played IS NULL, COALESCE(last_played, added_at) DESC
                 LIMIT ?
                 """,
                 (limit,),

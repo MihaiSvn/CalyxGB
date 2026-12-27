@@ -56,7 +56,15 @@ class View:
         window.current_path = str(browser.current_path)
         window.browser_index = browser.selected_index
         window.show_all_files = browser.show_all
+        window.game_info_index = state.game_info_index
+        window.library_toolbar_index = state.library_toolbar_index
+        
+        window.pick_title = {
+            "custom_cover_path": "Choose box art",
+            "custom_screenshot_path": "Choose background",
+        }.get(browser.pick_column, "")
 
+        
         self._sync_games()
         self._sync_browser()
 

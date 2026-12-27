@@ -22,6 +22,7 @@ class ScanReport:
         self.done = 0
         self.added = 0
         self.failed: list[str] = []
+        self.added_names: list[str] = []
 
 
 def parse_no_intro_name(raw_name: str) -> tuple[str, str | None, str | None]:
@@ -128,6 +129,7 @@ def scan_files(files: list[Path], repo: GameRepository, report: ScanReport) -> N
         try:
             if scan_file(rom_file, repo):
                 report.added += 1
+                report.added_names.append(rom_file.stem)
         except Exception as err:  # One bad file must not stop the scan
             report.failed.append(f"{rom_file.name}: {err}")
         report.done += 1

@@ -26,7 +26,10 @@ def main() -> None:
     window.toggle_filter = controller.toggle_browser_filter
 
     window.close_game_info = controller.close_game_info
-    
+    window.recent_game_clicked = controller.select_recent
+    window.library_recent_clicked = controller.show_recently_played
+    window.game_info_action = controller.click_game_info_action
+
     controller.refresh()
     window.run()
 

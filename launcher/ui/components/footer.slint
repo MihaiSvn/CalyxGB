@@ -1,39 +1,62 @@
 import { Theme } from "../theme.slint";
+import { ControlHint } from "control_hint.slint";
+
 export component Footer inherits Rectangle {
+
+    in property <string> a_label: "Play";
+    in property <string> b_label: ""; // empty = hidden
+    in property <string> select_label: "Game Info";
+    in property <string> start_label: "Add Game";
+
     height: 36px;
     background: #0A0D0B;
 
+    // Subtle top border separator
+    Rectangle {
+        y: 0px;
+        width: parent.width;
+        height: 1px;
+        background: #1f3328;
+    }
+
     HorizontalLayout {
-        padding-left: 16px;
-        spacing: 20px;
-        alignment: start;
+        padding-left: 24px;
+        padding-right: 24px;
+        alignment: space-between;
 
-        Text {
-            text: "[A] Play";
-            color: Theme.text-light;
-            font-size: 13px;
-            vertical-alignment: center;
+        // Left group
+        HorizontalLayout {
+            spacing: 20px;
+            alignment: start;
+
+            ControlHint {
+                key_label: "A";
+                action_label: root.a_label;
+                accent: true;
+            }
+
+            if root.b_label != "": ControlHint {
+                key_label: "B";
+                action_label: root.b_label;
+            }
         }
 
-        Text {
-            text: "[B] Back";
-            color: Theme.text-light;
-            font-size: 13px;
-            vertical-alignment: center;
-        }
+        // Right group
+        HorizontalLayout {
+            spacing: 20px;
+            alignment: end;
 
-        Text {
-            text: "[Select] Tech Info";
-            color: Theme.text-light;
-            font-size: 13px;
-            vertical-alignment: center;
-        }
+            ControlHint {
+                key_label: "Select";
+                action_label: "Game Info";
+                is_pill: true;
+            }
 
-        Text {
-            text: "[Start] Menu";
-            color: Theme.text-light;
-            font-size: 13px;
-            vertical-alignment: center;
+            ControlHint {
+                key_label: "Start";
+                action_label: "Add Game";
+                is_pill: true;
+            }
         }
     }
 }

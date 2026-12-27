@@ -143,6 +143,8 @@ class Controller:
                 self._start_scan(lambda: [file])
 
     def scan_current_folder(self) -> None:
+        if self.browser.pick_column:
+            return
         folder = self.browser.current_path
         self._start_scan(lambda: find_roms(folder))
 
@@ -150,13 +152,36 @@ class Controller:
     # ---------- Game Info pop-up ----------
 
 
+
+    def _current_index(self) -> int:
+        in_library = self.state.screen_stack[0] == Screen.FULL_LIBRARY
+        return self.state.library_index if in_library else self.state.selected_index
+
+    def _current_game(self) -> dict:
+        return self.state.games[self._current_index()]
+
     def open_game_info(self) -> None:
-        self.view.show_game_info(self.state.games[self.state.selected_index])
+        if self.state.screen_stack[0]==Screen.RECENTLY_PLAYED:
+            index = self.state.selected_index
+        elif self.state.screen_stack[0]==Screen.FULL_LIBRARY:
+            index = self.state.library_index
+        self.view.show_game_info(self.state.games[index])
         self.refresh()
 
     def close_game_info(self) -> None:
         self.state.close_screen()
+        self.state.game_info_index = 0
         self.refresh()
+
+    def choose_game_info_action(self) -> None:
+        actions = {
+            -1: self.close_game_info,
+            0: lambda: self.pick_art("custom_cover_path"),
+            1: lambda: self.pick_art("custom_screenshot_path"),
+            2: self._restore_art,
+            3: self._remove_game,
+        }
+        actions[self.state.game_info_index]()
 
     def pick_art(self,column:str)->None:
         """Open the browser to choose a PNG for the current game."""
@@ -181,55 +206,52 @@ class Controller:
         self._leave_file_browser()
         self.open_game_info()  # Rebuild the details with the new image
 
-    def choose_game_info_action(self)->None:
-        print("WIP")
-        if self.state.current_screen == Screen.GAME_INFO:
-            if self.state.game_info_index == 0:
-                self.pick_art("custom_cover_path")
-            elif self.state.game_info_index == 1:
-                self.pick_art("custom_screenshot_path")
-            elif self.state.game_info_index == 2:
-                print("Restore")
-                in_library = self.state.screen_stack[0] == Screen.FULL_LIBRARY
-                index = self.state.library_index if in_library else self.state.selected_index
-                sha1 = self.state.games[index]["sha1"]
+    def _delete_custom_files(self, game: dict) -> None:
+        for column in CUSTOM_DIRS:
+            if game.get(column):
+                delete_file_from_destination(Path(game[column]))
+    def _delete_scanned_files(self,game:dict)->None:
+        if game.get("screenshot_path"):
+            delete_file_from_destination(Path(game["screenshot_path"]))
+        if game.get("cover_path"):
+            delete_file_from_destination(Path(game["cover_path"]))
 
-                custom_cover_path = self.state.games[index]["custom_cover_path"]
-                custom_screenshot_path = self.state.games[index]["custom_screenshot_path"]
+    def _restore_art(self) -> None:
+        game = self._current_game()
+        self.repo.reset_custom_art(game["sha1"])
+        self._delete_custom_files(game)
+        try:
+            # Downloads only the official images that are missing
+            scan_file(Path(game["rom_path"]), self.repo)
+        except Exception as err:
+            print(f"[restore] {err}")
+        self.view.clear_image_cache()
+        self._reload_games()
+        self.open_game_info()
 
-                self.repo.reset_custom_art(sha1)
-
-                #DELETE CUSTOM ART ENTRIES FILES
-
-                if custom_cover_path is not None:
-                    delete_file_from_destination(Path(custom_cover_path))
-                if custom_screenshot_path is not None:
-                    delete_file_from_destination(Path(custom_screenshot_path))
-
-                #IF OFFICIAL FILES DON'T EXIST ANYMORE, SCAN FOR THEM AGAIN
-
-                cover_path = self.state.games[index]["cover_path"]
-                screenshot_path = self.state.games[index]["screenshot_path"]
-                if not Path(cover_path).is_file() or not Path(screenshot_path).is_file():
-                    scan_file(Path(self.state.games[index]["rom_path"]),self.repo)
-                    
-                self._reload_games()
-                self.view.clear_image_cache()
-                self.open_game_info()
-            elif self.state.game_info_index == 3:
-                print("Remove")
-                in_library = self.state.screen_stack[0] == Screen.FULL_LIBRARY
-                index = self.state.library_index if in_library else self.state.selected_index
-                sha1 = self.state.games[index]["sha1"]
-                self.repo.delete_game(sha1)
-                self._reload_games()
-                self.close_game_info()
-                self.view.clear_image_cache()
+    def _remove_game(self) -> None:
+        game = self._current_game()
+        self.repo.delete_game(game["sha1"])
+        self._delete_custom_files(game)
+        self._delete_scanned_files(game)
+        self._reload_games()
+        # Keep the selection inside the shorter list
+        last = max(0, len(self.state.games) - 1)
+        self.state.selected_index = min(self.state.selected_index, last)
+        self.state.library_index = min(self.state.library_index, last)
+        self.close_game_info()
 
 
                 # BUGS TO FIX: SELECTED INDEX WANKY IF CHOSEN BY MOUSE
                 # ADD CLOSE BUTTON ON POPUP, (AND IF YOU PUSH U, INDEX BECOMES -1 AND ADD ELIF BRANCH HERE)
+                # ALSO BROWSER SHOULD CHANGE TITLE/THAT BUTTON FORM ROMS/ALL 
 
+    def select_recent(self, index: int) -> None:
+        self.state.selected_index = index
+        self.refresh()
+    def click_game_info_action(self, index: int) -> None:
+        self.state.game_info_index = index
+        self.choose_game_info_action()
 
     # ---------- Internal helpers ----------
 
@@ -258,6 +280,10 @@ class Controller:
     def _on_scan_done(self) -> None:
         r = self.report
         lines = [f"Games added: {r.added}"]
+        lines += r.added_names[:5]
+        if len(r.added_names) > 5:
+            lines.append(f"...and {len(r.added_names) - 5} more")
+            
         if r.failed:
             lines.append(f"Failed: {len(r.failed)}")
             lines += r.failed[:5]

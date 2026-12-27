@@ -35,6 +35,7 @@ class AppState:
         self.library_columns: int = 3  # updated dynamically by Slint on window resize
         self.library_sort_mode: SortMode = SortMode.RECENTLY_PLAYED
         self.game_info_index = 0
+        self.library_toolbar_index = -1
 
 
     @property

@@ -7,27 +7,134 @@ export component RecentlyPlayed inherits Rectangle {
     in-out property <int> selected_index: 0;
 
     callback game_clicked(int);
+    callback game_info_clicked();
+    callback full_library_clicked();
 
     background: transparent;
 
     VerticalLayout {
-        padding-top: 16px;
+        padding-top: 12px;
+        padding-bottom: 10px;
+        spacing: 8px;
 
-        // Top title bar
         Rectangle {
             vertical-stretch: 1;
             background: transparent;
+        }
+        // Top header: QUICK RESUME badge + title on left, Game Info pill on right
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            alignment: space-between;
 
-            HorizontalLayout {
-                padding-left: 24px;
-                alignment: start;
+            VerticalLayout {
+                spacing: 4px;
+                alignment: center;
+
+                // Neon dot + QUICK RESUME label
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+
+                    Rectangle {
+                        width: 6px;
+                        height: 6px;
+                        border-radius: 3px;
+                        y: (parent.height - self.height) / 2;
+                        background: Theme.accent;
+                        drop-shadow-blur: 6px;
+                        drop-shadow-color: Theme.accent;
+                    }
+
+                    Text {
+                        text: "QUICK RESUME";
+                        font-family: Theme.font-mono;
+                        color: Theme.text-secondary;
+                        font-size: 11px;
+                        font-weight: 700;
+                        letter-spacing: 1.5px;
+                        vertical-alignment: center;
+                    }
+                }
 
                 Text {
-                    text: "Recently Played";
+                    text: "Recent Games";
                     color: Theme.text-primary;
-                    font-size: 23px;
-                    font-weight: 600;
-                    vertical-alignment: center;
+                    font-size: 24px;
+                    font-weight: 700;
+                }
+            }
+
+            // Game Info [Select] pill
+            Rectangle {
+                height: 36px;
+                y: (parent.height - self.height) / 2;
+                border-radius: 18px;
+                background: #0d1612cc;
+                border-width: 1px;
+                border-color: #2b4235;
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 10px;
+                    spacing: 8px;
+                    alignment: center;
+
+                    // Info icon circle
+                    Rectangle {
+                        width: 16px;
+                        height: 16px;
+                        border-radius: 8px;
+                        y: (parent.height - self.height) / 2;
+                        border-width: 1.5px;
+                        border-color: Theme.text-secondary;
+                        background: transparent;
+
+                        Text {
+                            text: "i";
+                            color: Theme.text-secondary;
+                            font-size: 10px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    Text {
+                        text: "Game Info";
+                        color: Theme.text-primary;
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    // Key badge
+                    Rectangle {
+                        height: 22px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 4px;
+                        background: #17281f;
+                        border-width: 1px;
+                        border-color: #3f5c4b;
+
+                        HorizontalLayout {
+                            padding-left: 7px;
+                            padding-right: 7px;
+
+                            Text {
+                                text: "Select";
+                                color: Theme.text-primary;
+                                font-size: 11px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.game_info_clicked(); }
                 }
             }
         }
@@ -35,6 +142,7 @@ export component RecentlyPlayed inherits Rectangle {
         // Carousel container
         Flickable {
             width: parent.width;
+            height: 268px;
 
             // 200px unselected card width + 20px spacing
             property <length> item_stride: 220px;
@@ -51,7 +159,10 @@ export component RecentlyPlayed inherits Rectangle {
             animate content-x { duration: 150ms; easing: ease-out; }
 
             carousel := HorizontalLayout {
-                padding: 24px;
+                padding-left: 24px;
+                padding-right: 24px;
+                padding-top: 8px;
+                padding-bottom: 8px;
                 spacing: 20px;
                 alignment: start;
 
@@ -68,6 +179,83 @@ export component RecentlyPlayed inherits Rectangle {
             }
         }
 
+        // Bottom bar: progress indicator on left, Full Library button on right
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            alignment: space-between;
+
+            // Counter (e.g. 03 / 06) + segmented progress bar
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+
+                Text {
+                    property <int> cur: root.games.length > 0 ? root.selected_index + 1 : 0;
+                    property <int> tot: root.games.length;
+                    text: (cur < 10 ? "0" : "") + cur + " / " + (tot < 10 ? "0" : "") + tot;
+                    font-family: Theme.font-mono;
+                    color: Theme.text-secondary;
+                    font-size: 12px;
+                    font-weight: 600;
+                    letter-spacing: 1px;
+                    vertical-alignment: center;
+                }
+
+                HorizontalLayout {
+                    spacing: 5px;
+                    alignment: center;
+
+                    for game[i] in root.games: Rectangle {
+                        width: i == root.selected_index ? 22px : 8px;
+                        height: 4px;
+                        border-radius: 2px;
+                        y: (parent.height - self.height) / 2;
+                        background: i == root.selected_index ? Theme.accent : #32473c;
+                        animate width { duration: 150ms; easing: ease-out; }
+                        animate background { duration: 150ms; easing: ease-out; }
+                    }
+                }
+            }
+
+            // Full Library v trigger
+            Rectangle {
+                height: 28px;
+                background: transparent;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: end;
+
+                    Text {
+                        text: "Full Library";
+                        color: Theme.text-primary;
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        padding-bottom: 3px;
+
+                        Text {
+                            text: "⌄";
+                            color: Theme.text-secondary;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.full_library_clicked(); }
+                }
+            }
+        }
+
+        // Bottom spacer
         Rectangle {
             vertical-stretch: 1;
             background: transparent;
