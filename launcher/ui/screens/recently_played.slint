@@ -10,11 +10,15 @@ export component RecentlyPlayed inherits Rectangle {
     callback game_info_clicked();
     callback full_library_clicked();
 
+    property <length> card_size: Theme.is-desktop ? 300px : 200px;
+    property <length> card_spacing: 20px;
+
     background: transparent;
 
     VerticalLayout {
         padding-top: 12px;
         padding-bottom: 10px;
+        padding-left: 12px * Theme.ui-scale;
         spacing: 8px;
 
         Rectangle {
@@ -50,7 +54,7 @@ export component RecentlyPlayed inherits Rectangle {
                         text: "QUICK RESUME";
                         font-family: Theme.font-mono;
                         color: Theme.text-secondary;
-                        font-size: 11px;
+                        font-size: 11px * Theme.ui-scale;
                         font-weight: 700;
                         letter-spacing: 1.5px;
                         vertical-alignment: center;
@@ -60,19 +64,57 @@ export component RecentlyPlayed inherits Rectangle {
                 Text {
                     text: "Recent Games";
                     color: Theme.text-primary;
-                    font-size: 24px;
+                    font-size: 24px * Theme.ui-scale;
                     font-weight: 700;
+                }
+
+            }
+              // Full Library v trigger
+            Rectangle {
+                height: 28px;
+                background: transparent;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: end;
+
+                    Text {
+                        text: "Full Library";
+                        color: Theme.text-primary;
+                        font-size: 13px * Theme.ui-scale;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        padding-bottom: 3px;
+
+                        Text {
+                            text: "⌄";
+                            color: Theme.text-secondary;
+                            font-size: 16px * Theme.ui-scale;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.full_library_clicked(); }
                 }
             }
         }
 
         // Carousel container
-        Flickable {
+        flick:=Flickable {
             width: parent.width;
-            height: 268px;
+            height: root.card_size + 64px;
+
+      
 
             // 200px unselected card width + 20px spacing
-            property <length> item_stride: 220px;
+            property <length> item_stride: root.card_size + root.card_spacing;
             property <length> max_scroll: max(0px, self.content-width - self.width);
 
             // Center the selected card and clamp between 0 and max_scroll
@@ -90,12 +132,13 @@ export component RecentlyPlayed inherits Rectangle {
                 padding-right: 24px;
                 padding-top: 8px;
                 padding-bottom: 8px;
-                spacing: 20px;
+                spacing: root.card_spacing;
                 alignment: start;
 
                 for game[i] in root.games: GameCard {
                     game: game;
                     is_selected: i == root.selected_index;
+                    base_size: root.card_size;
                     y: (parent.height - self.height) / 2;
 
                     clicked => {
@@ -123,7 +166,7 @@ export component RecentlyPlayed inherits Rectangle {
                     text: (cur < 10 ? "0" : "") + cur + " / " + (tot < 10 ? "0" : "") + tot;
                     font-family: Theme.font-mono;
                     color: Theme.text-secondary;
-                    font-size: 12px;
+                    font-size: 12px * Theme.ui-scale;
                     font-weight: 600;
                     letter-spacing: 1px;
                     vertical-alignment: center;
@@ -145,41 +188,7 @@ export component RecentlyPlayed inherits Rectangle {
                 }
             }
 
-            // Full Library v trigger
-            Rectangle {
-                height: 28px;
-                background: transparent;
-
-                HorizontalLayout {
-                    spacing: 6px;
-                    alignment: end;
-
-                    Text {
-                        text: "Full Library";
-                        color: Theme.text-primary;
-                        font-size: 13px;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-
-                    VerticalLayout {
-                        alignment: center;
-                        padding-bottom: 3px;
-
-                        Text {
-                            text: "⌄";
-                            color: Theme.text-secondary;
-                            font-size: 16px;
-                            vertical-alignment: center;
-                        }
-                    }
-                }
-
-                TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => { root.full_library_clicked(); }
-                }
-            }
+          
         }
 
         // Bottom spacer

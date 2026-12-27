@@ -1,6 +1,9 @@
 export global Theme {
+    in-out property <bool> is-desktop: false; // true when width >= 1000px
+
     in-out property <string> font-sans: "Inter 18pt";
     in-out property <string> font-mono: "JetBrains Mono";
+    out property <float> ui-scale: is-desktop ? 1.35 : 1.0;
 
     // Backgrounds & Surfaces
     out property <color> bg-deep: #0A0D0B;

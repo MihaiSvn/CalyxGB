@@ -58,13 +58,14 @@ export component FileBrowserRow inherits Rectangle {
                 vertical-alignment: center;
                 overflow: elide;
                 horizontal-stretch: 1;
+                font-size: 12px * Theme.ui-scale;
             }
         }
 
         Text {
             text: root.file.size;
             color: Theme.text-sage;
-            font-size: 12px;
+            font-size: 12px * Theme.ui-scale;
             vertical-alignment: center;
         }
     }

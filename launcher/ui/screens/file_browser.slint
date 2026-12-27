@@ -30,8 +30,8 @@ export component FileBrowser inherits Rectangle {
     }
 
     modal := Rectangle {
-        width: 740px;
-        height: 432px;
+        width: min(parent.width - 48px, Theme.is-desktop ? 900px : 720px);
+        height: min(432px * Theme.ui-scale, parent.height - 48px);
         x: (root.width - self.width) / 2;
         y: (root.height - self.height) / 2;
         background: #0e1210f2;
@@ -70,7 +70,7 @@ export component FileBrowser inherits Rectangle {
                             Text {
                                 text: "LOCAL LIBRARY";
                                 color: Theme.border-focus;
-                                font-size: 11px;
+                                font-size: 11px * Theme.ui-scale;
                                 font-weight: 700;
                                 letter-spacing: 1px;
                                 vertical-alignment: center;
@@ -80,7 +80,7 @@ export component FileBrowser inherits Rectangle {
                         Text {
                             text: root.pick_title == "" ? "Add ROM / Folder" : root.pick_title;
                             color: #ffffff;
-                            font-size: 22px;
+                            font-size: 22px * Theme.ui-scale;
                             font-weight: 700;
                         }
                     }
@@ -121,7 +121,7 @@ export component FileBrowser inherits Rectangle {
                             Text {
                                 text: root.current_path;
                                 color: Theme.accent-tint;
-                                font-size: 13px;
+                                font-size: 13px * Theme.ui-scale;
                                 vertical-alignment: center;
                                 overflow: elide;
                                 horizontal-stretch: 1;
@@ -150,7 +150,7 @@ export component FileBrowser inherits Rectangle {
                                     Text {
                                         text: root.pick_title == "" ? "ROMs" : "PNG";
                                         color: !root.show_all_files ? #0e1210 : Theme.text-sage;
-                                        font-size: 11px;
+                                        font-size: 11px * Theme.ui-scale;
                                         font-weight: 700;
                                         horizontal-alignment: center;
                                         vertical-alignment: center;
@@ -165,7 +165,7 @@ export component FileBrowser inherits Rectangle {
                                     Text {
                                         text: "All";
                                         color: root.show_all_files ? #0e1210 : Theme.text-sage;
-                                        font-size: 11px;
+                                        font-size: 11px * Theme.ui-scale;
                                         font-weight: 700;
                                         horizontal-alignment: center;
                                         vertical-alignment: center;

@@ -21,7 +21,7 @@ component Box inherits Rectangle {
 }
 
 component Detail inherits Text {
-    font-size: 12px;
+    font-size: 12px * Theme.ui-scale;
     color: Theme.text-muted;
     vertical-alignment: center;
 }
@@ -43,7 +43,7 @@ component Tag inherits Rectangle {
             text: root.text;
             color: root.accent ? #a7f3c0 : Theme.text-light;
             font-family: Theme.font-mono;
-            font-size: 13px;
+            font-size: 13px * Theme.ui-scale;
             font-weight: root.accent ? 700 : 400;
             vertical-alignment: center;
         }
@@ -64,20 +64,22 @@ component Stat inherits Rectangle {
     }
 
     VerticalLayout {
-        padding: 10px;
-        padding-left: 12px;
-        spacing: 5px;
+        padding-top: 10px * Theme.ui-scale;
+        padding-bottom: 10px * Theme.ui-scale;
+        padding-left: 12px * Theme.ui-scale;
+        padding-right: 10px * Theme.ui-scale;
+        spacing: 5px * Theme.ui-scale;
 
         Text {
             text: root.label;
             color: Theme.text-muted;
-            font-size: 13px;
+            font-size: 13px * Theme.ui-scale;
         }
 
         Detail {
             text: root.value;
             color: Theme.text-primary;
-            font-size: 14px;
+            font-size: 14px * Theme.ui-scale;
             font-weight: 700;
         }
     }
@@ -113,7 +115,7 @@ component ActionButton inherits Rectangle {
         Text {
             text: root.text;
             color: root.tint;
-            font-size: 14px;
+            font-size: 14px * Theme.ui-scale;
             font-weight: 600;
             vertical-alignment: center;
             overflow: elide;
@@ -143,7 +145,7 @@ export component GameInfoModal inherits Rectangle {
     TouchArea { } // Block clicks on the screen underneath
 
     Rectangle {
-        width: 720px;
+        width: min(parent.width - 48px, Theme.is-desktop ? 900px : 720px);
         height: content.preferred-height; // Grows if the title wraps
         border-radius: 14px;
         border-width: 1px;
@@ -159,8 +161,8 @@ export component GameInfoModal inherits Rectangle {
                 // Left column: box art and screenshot
                 VerticalLayout {
                     width: 154px;
-                    spacing: 10px;
-                    alignment: start;
+                    alignment: center;
+                    spacing: 12px * Theme.ui-scale;
 
                     Rectangle {
                         height: 154px;
@@ -193,7 +195,8 @@ export component GameInfoModal inherits Rectangle {
 
                 // Right column: details
                 VerticalLayout {
-                    spacing: 9px;
+                    horizontal-stretch: 1;
+                    spacing: 10px * Theme.ui-scale;
                     alignment: start;
 
                     HorizontalLayout {
@@ -210,7 +213,7 @@ export component GameInfoModal inherits Rectangle {
                             text: "GAME INFO";
                             font-family: Theme.font-mono;
                             color: Theme.accent;
-                            font-size: 12px;
+                            font-size: 12px * Theme.ui-scale;
                             font-weight: 700;
                             letter-spacing: 2px;
                         }
@@ -223,7 +226,7 @@ export component GameInfoModal inherits Rectangle {
                         Text {
                             text: root.info.title;
                             color: Theme.text-primary;
-                            font-size: 23px;
+                            font-size: 23px * Theme.ui-scale;
                             font-weight: 700;
                             wrap: word-wrap;
                         }
@@ -244,7 +247,7 @@ export component GameInfoModal inherits Rectangle {
                     }
 
                     Box {
-                        height: 60px;
+                        // height: 60px;
 
                         HorizontalLayout {
                             Stat {
@@ -283,14 +286,14 @@ export component GameInfoModal inherits Rectangle {
                                 Text {
                                     text: "Cartridge save:";
                                     color: Theme.text-primary;
-                                    font-size: 14px;
+                                    font-size: 14px * Theme.ui-scale;
                                     font-weight: 700;
                                 }
 
                                 Text {
                                     text: root.info.has_battery ? "Yes" : "No";
                                     color: root.info.has_battery ? Theme.accent : Theme.text-muted;
-                                    font-size: 14px;
+                                    font-size: 14px * Theme.ui-scale;
                                     font-weight: 700;
                                 }
                             }
@@ -324,10 +327,10 @@ export component GameInfoModal inherits Rectangle {
             Separator { }
 
             HorizontalLayout {
-                padding: 10px;
-                padding-left: 12px;
-                padding-right: 12px;
-                spacing: 8px;
+                padding: 10px * Theme.ui-scale;
+                padding-left: 12px * Theme.ui-scale;
+                padding-right: 12px * Theme.ui-scale;
+                spacing: 8px * Theme.ui-scale;
                 alignment: space-between;
 
                 ActionButton {
@@ -363,9 +366,9 @@ export component GameInfoModal inherits Rectangle {
             Separator { }
 
             HorizontalLayout {
-                padding: 10px;
-                padding-left: 20px;
-                spacing: 18px;
+                padding: 10px * Theme.ui-scale;
+                padding-left: 20px * Theme.ui-scale;
+                spacing: 18px * Theme.ui-scale;
                 alignment: start;
 
                 ControlHint {
