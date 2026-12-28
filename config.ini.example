@@ -1,0 +1,5 @@
+[emulator] # path to emulator binary
+command = ~/SameBoy/build/bin/SDL/sameboy
+
+[input_daemon] # path to input_daemon script
+command = ~/SameBoy/build/bin/input_daemon

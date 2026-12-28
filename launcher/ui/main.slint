@@ -45,8 +45,11 @@ export component MainWindow inherits Window {
 
     
     in property <string> current_screen: "recently_played";
-    in-out property <bool> booting: true;
 
+    // BOOT SCREEN
+
+    in-out property <bool> booting: true;
+    in property <bool> catalog_ready;
     // FILE BROWSER
     in-out property <bool> show-file-browser: false;
     in property <[File]> files-list;
@@ -332,6 +335,7 @@ export component MainWindow inherits Window {
     }
 
     if root.booting: BootScreen {
+        ready: root.catalog_ready;
         finished => { root.booting = false; }
     }
 

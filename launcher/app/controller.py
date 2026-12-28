@@ -11,6 +11,7 @@ from launcher.metadata.scanner import ScanReport, find_roms, scan_files, scan_fi
 from launcher.utils.save_image_to_destination import save_image
 from launcher.utils.delete_file_from_destination import delete_file_from_destination
 from launcher.metadata.media import DATA_DIR
+from launcher.metadata.catalog import ensure_catalog_loaded
 from launcher.state import AppState, FileBrowserState, Screen, SortMode, SORT_ORDER
 
 CUSTOM_DIRS = {
@@ -28,6 +29,7 @@ class Controller:
         self.emulator = EmulatorSession(self.repo, on_exit=self._on_game_exit)
         self.grid_columns = 3
         self.scan_task = BackgroundTask(self._on_scan_progress, self._on_scan_done)
+        self.catalog_task = BackgroundTask(lambda: None,self._on_catalog_ready)
 
     # ---------- Input ----------
 
@@ -164,9 +166,15 @@ class Controller:
         self._start_scan(lambda: find_roms(folder))
 
 
+    # ---------- Catalog ----------
+
+    def load_catalog(self) -> None:
+        self.catalog_task.start(lambda: ensure_catalog_loaded(self.repo))
+        
+    def _on_catalog_ready(self) -> None:
+        self.window.catalog_ready = True
+
     # ---------- Game Info pop-up ----------
-
-
 
     def _current_index(self) -> int:
         in_library = self.state.screen_stack[0] == Screen.FULL_LIBRARY

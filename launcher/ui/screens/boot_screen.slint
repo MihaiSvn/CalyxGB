@@ -1,24 +1,25 @@
 import { Theme } from "../theme.slint";
 
 export component BootScreen inherits Rectangle {
+    in property <bool> ready; // true once the background loading is done
     callback finished();
 
+    // 0: hidden, 1: logo, 2: waiting for loading, 3: fading out
     property <int> step: 0;
 
     background: #0A0D0B;
-    opacity: root.step < 2 ? 1 : 0;
+    opacity: root.step < 3 ? 1 : 0;
     animate opacity { duration: 300ms; }
 
     TouchArea { } // Block clicks while booting
 
-    // step 0 -> 1: logo appears, 1 -> 2: fade out, 2 -> done
     Timer {
-        interval: root.step == 0 ? 50ms : root.step == 1 ? 1600ms : 300ms;
+        interval: root.step == 0 ? 50ms : root.step == 1 ? 1600ms : root.step == 2 ? 100ms : 300ms;
         running: true;
         triggered => {
-            if (root.step == 2) {
+            if (root.step == 3) {
                 root.finished();
-            } else {
+            } else if (root.step != 2 || root.ready) {
                 root.step += 1;
             }
         }
@@ -33,5 +34,12 @@ export component BootScreen inherits Rectangle {
         opacity: root.step == 0 ? 0 : 1;
         animate y { duration: 600ms; easing: ease-out; }
         animate opacity { duration: 600ms; }
+    }
+
+    if root.step == 2 && !root.ready: Text {
+        text: "Loading game database...";
+        color: Theme.text-muted;
+        font-size: 14px;
+        y: parent.height - 70px;
     }
 }

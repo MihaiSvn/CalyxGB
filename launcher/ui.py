@@ -6,6 +6,11 @@ import slint
 from launcher.app.controller import Controller
 from launcher.app.gamepad import GamepadReader
 
+import signal
+import subprocess
+
+from launcher.app.config import load_command
+
 UI_PATH = Path(__file__).parent / "ui" / "main.slint"
 
 
@@ -15,7 +20,7 @@ def main() -> None:
     controller = Controller(slint_ui, window)
 
     window.input_event = controller.on_keyboard # FOR KEYBOARD INPUT (LINKS CALLBACK FUNCTION IN MAIN.SLINT DIRECTLY AND CAN SEND INPUT DIRECTLY)
-    gamepad = GamepadReader(controller.on_gamepad) # FOR GAMEPAD (GOES THROUGH THE MECHANISM OF READING THE FIFO)
+    gamepad = GamepadReader(controller.on_gamepad, lambda: controller.state.is_game_running) # FOR GAMEPAD (GOES THROUGH THE MECHANISM OF READING THE FIFO)
 
 
     window.library_columns_changed = controller.set_grid_columns
@@ -32,9 +37,18 @@ def main() -> None:
     window.recent_game_clicked = controller.select_recent
     window.library_recent_clicked = controller.show_recently_played
     window.game_info_action = controller.click_game_info_action
+    controller.load_catalog()
 
     controller.refresh()
-    window.run()
+
+    command = load_command("input_daemon")
+    daemon = subprocess.Popen(command) if command else None
+    try:
+        window.run()
+    finally:
+        if daemon:
+            daemon.send_signal(signal.SIGINT)  # The daemon cleans up on SIGINT
+            daemon.wait(timeout=3)
 
 
 if __name__ == "__main__":

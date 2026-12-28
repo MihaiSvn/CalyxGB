@@ -28,8 +28,9 @@ data/covers/*.png
 data/screenshots/*.png
 data/custom/covers/*.png
 data/custom/screenshots/*.png
-data/library.db
+*.db
 
+config.ini
 
 # Virtual environments
 .venv/

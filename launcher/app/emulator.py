@@ -6,6 +6,7 @@ from pathlib import Path
 import slint
 
 from launcher.runner import launch_game
+from launcher.app.config import load_command
 
 
 class EmulatorSession:
@@ -26,6 +27,7 @@ class EmulatorSession:
         try:
             duration_s, rc = launch_game(
                 repo=self._repo,
+                emulator_cmd=load_command("emulator","sameboy"),
                 sha1=game["sha1"],
                 rom_path=Path(game["rom_path"]),
                 log_path=Path("logs/emulator.log"),
