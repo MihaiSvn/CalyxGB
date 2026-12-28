@@ -82,7 +82,7 @@ export component GameCard inherits Rectangle {
                 // flip direction ever 2.5 seconds
                 Timer {
                     interval: 2.5s;
-                    running: root.is_selected && title_clip.needs_scroll;
+                    running: root.is_selected && title_clip.needs_scroll && !root.is_console;
                     triggered => {
                         title_clip.at_end = !title_clip.at_end;
                     }
@@ -95,6 +95,8 @@ export component GameCard inherits Rectangle {
                     font-weight: 700;
                     vertical-alignment: center;
                     height: parent.height;
+                    width: root.is_console ? parent.width : self.preferred-width; // needs width for elide to work
+                    overflow: root.is_console ? elide : clip;
 
                     // if no scroll is needed, it remains at x=0
 
@@ -109,12 +111,13 @@ export component GameCard inherits Rectangle {
 
                     generally stays one second on a position because the duration of the anim (1.5) and the timer (2.5) move at the same time, so they overlap (2.5-1.5 = 1)
                     */
-                    x: (title_clip.needs_scroll && title_clip.at_end) ? title_clip.max_offset : 0px;
+                    x: (!root.is_console && title_clip.needs_scroll && title_clip.at_end) ? title_clip.max_offset : 0px;
 
                     animate x {
-                        duration: 1.5s;
+                        duration: root.is_console? 0s : 1.5s;
                         easing: ease-in-out;
                     }
+
                 }
             }
 

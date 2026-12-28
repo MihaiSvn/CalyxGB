@@ -49,7 +49,7 @@ export component LaunchScreen inherits Rectangle {
 
     Timer {
         interval: 600ms;
-        running: !root.is_console && root.ticks < 20;
+        running: root.ticks < 20;
         triggered => {
             root.glow = !root.glow;
             root.ticks += 1;
