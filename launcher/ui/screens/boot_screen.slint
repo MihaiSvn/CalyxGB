@@ -2,12 +2,14 @@ import { Theme } from "../theme.slint";
 
 export component BootScreen inherits Rectangle {
     in property <bool> ready; // true once the background loading is done
+    callback load();
     callback finished();
 
     // 0: hidden, 1: logo, 2: waiting for loading, 3: fading out
     property <int> step: 0;
+    property <bool> started: false; // so load is only called once
 
-    background: #0A0D0B;
+    background: Theme.bg-deep;
     opacity: root.step < 3 ? 1 : 0;
     animate opacity { duration: 300ms; }
 
@@ -17,7 +19,11 @@ export component BootScreen inherits Rectangle {
         interval: root.step == 0 ? 50ms : root.step == 1 ? 1600ms : root.step == 2 ? 100ms : 300ms;
         running: true;
         triggered => {
-            if (root.step == 3) {
+            if (root.step == 0 && !root.started) {
+                root.started = true;
+                root.step = 1;
+                root.load();
+            } else if (root.step == 3) {
                 root.finished();
             } else if (root.step != 2 || root.ready) {
                 root.step += 1;

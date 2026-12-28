@@ -5,6 +5,7 @@ import { Theme } from "../theme.slint";
 export component RecentlyPlayed inherits Rectangle {
     in property <[GameItem]> games;
     in-out property <int> selected_index: 0;
+    in property <bool> is_console;
 
     callback game_clicked(int);
     callback game_info_clicked();
@@ -46,7 +47,7 @@ export component RecentlyPlayed inherits Rectangle {
                         border-radius: 3px;
                         y: (parent.height - self.height) / 2;
                         background: Theme.accent;
-                        drop-shadow-blur: 6px;
+                        drop-shadow-blur: root.is_console ? 0px : 6px;
                         drop-shadow-color: Theme.accent;
                     }
 
@@ -125,7 +126,7 @@ export component RecentlyPlayed inherits Rectangle {
             );
 
             content-x: target_x;
-            animate content-x { duration: 150ms; easing: ease-out; }
+            animate content-x { duration: root.is_console ? 0ms : 150ms; easing: ease-out; }
 
             carousel := HorizontalLayout {
                 padding-left: 24px;
@@ -137,6 +138,8 @@ export component RecentlyPlayed inherits Rectangle {
 
                 for game[i] in root.games: GameCard {
                     game: game;
+                    is_console: root.is_console;
+
                     is_selected: i == root.selected_index;
                     base_size: root.card_size;
                     y: (parent.height - self.height) / 2;
@@ -149,7 +152,7 @@ export component RecentlyPlayed inherits Rectangle {
             }
         }
 
-        // Bottom bar: progress indicator on left, Full Library button on right
+        // Bottom bar: progress indicator on left
         HorizontalLayout {
             padding-left: 24px;
             padding-right: 24px;
@@ -182,8 +185,8 @@ export component RecentlyPlayed inherits Rectangle {
                         border-radius: 2px;
                         y: (parent.height - self.height) / 2;
                         background: i == root.selected_index ? Theme.accent : #32473c;
-                        animate width { duration: 150ms; easing: ease-out; }
-                        animate background { duration: 150ms; easing: ease-out; }
+                        animate width { duration: root.is_console ? 0ms : 150ms; easing: ease-out; }
+                        animate background { duration: root.is_console ? 0ms : 150ms; easing: ease-out; }
                     }
                 }
             }

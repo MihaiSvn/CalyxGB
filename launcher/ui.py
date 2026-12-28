@@ -37,11 +37,15 @@ def main() -> None:
     window.recent_game_clicked = controller.select_recent
     window.library_recent_clicked = controller.show_recently_played
     window.game_info_action = controller.click_game_info_action
-    controller.load_catalog()
+    window.load_catalog = controller.load_catalog
 
     controller.refresh()
 
-    command = load_command("input_daemon")
+
+    command = load_command("input_daemon") #daemon means we start on a console
+    window.is_console = not not command # USED FOR TURNING OFF ANIMATIONS ON CONSOLE
+    window.use_keys = not command # THIS NEEDS TO CHANGE IN THE FUTURE, CANT DEPEND ON INPUT_DAEMON (MAYBE I WANT TO USE A CONTROLLER BUT AM STILL ON PC)
+
     daemon = subprocess.Popen(command) if command else None
     try:
         window.run()

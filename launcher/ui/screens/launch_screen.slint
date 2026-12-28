@@ -1,0 +1,58 @@
+import { Theme } from "../theme.slint";
+
+export component LaunchScreen inherits Rectangle {
+    in property <image> art;
+    in property <string> title;
+    in property <bool> is_console;
+
+    property <bool> glow;
+    property <int> ticks;
+
+    background: #0A0D0B;
+    TouchArea { } // Block clicks while the game loads
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.art;
+        image-fit: cover;
+    }
+
+    // Dark fade so the text stays readable
+    Rectangle {
+        y: parent.height - self.height;
+        height: 45%;
+        background: @linear-gradient(180deg, #00000000 0%, #000000e6 100%);
+    }
+
+    Text {
+        x: 32px;
+        y: parent.height - self.height - 28px;
+        width: parent.width - 240px;
+        text: root.title;
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+        overflow: elide;
+    }
+
+    // Pulses while loading, then stops so it does not keep redrawing during the game
+    Text {
+        x: parent.width - self.width - 32px;
+        y: parent.height - self.height - 24px;
+        text: "CalyxGB";
+        color: root.glow ? Theme.accent-tint : Theme.accent;
+        font-size: 28px;
+        font-weight: 700;
+        animate color { duration: root.is_console? 0ms : 500ms; }
+    }
+
+    Timer {
+        interval: 600ms;
+        running: !root.is_console && root.ticks < 20;
+        triggered => {
+            root.glow = !root.glow;
+            root.ticks += 1;
+        }
+    }
+}

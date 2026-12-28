@@ -10,6 +10,7 @@ import { Theme } from "theme.slint";
 import { FullLibrary } from "screens/full_library.slint";
 import { RecentlyPlayed } from "screens/recently_played.slint";
 import {BootScreen} from "screens/boot_screen.slint";
+import { LaunchScreen } from "screens/launch_screen.slint";
 
 import "./assets/fonts/Inter-Regular.ttf";
 import "./assets/fonts/Inter-SemiBold.ttf";
@@ -50,6 +51,8 @@ export component MainWindow inherits Window {
 
     in-out property <bool> booting: true;
     in property <bool> catalog_ready;
+    callback load_catalog();
+
     // FILE BROWSER
     in-out property <bool> show-file-browser: false;
     in property <[File]> files-list;
@@ -67,6 +70,7 @@ export component MainWindow inherits Window {
 
     in property <bool> use_keys: true;
 
+    in property <bool> is_console;
 
     callback item_selected_in_browser(int);
     callback scan_folder();
@@ -95,6 +99,12 @@ export component MainWindow inherits Window {
     in property <GameInfo> game_info;
     in property <int> game_info_index: 0;
     callback close_game_info();
+
+    // LAUNCH SCREEN
+
+    in property <bool> is_launching;
+    in property <image> launch_art;
+    in property <string> launch_title;
 
 
     //data that comes from python
@@ -218,6 +228,7 @@ export component MainWindow inherits Window {
             // RECENTLY PLAYED
             RecentlyPlayed {
                 x: 0;
+                is_console: root.is_console;
                 width: parent.width;
                 height: parent.height;
                 y: root.current_screen == "full_library" ? -parent.height : 0px;
@@ -236,7 +247,7 @@ export component MainWindow inherits Window {
 
                 animate y {
                     // duration: Theme.is-desktop ? 260ms : 0ms;
-                    duration: 240ms;
+                    duration: root.is_console ? 0ms : 240ms;
                     easing: cubic-bezier(0.22, 1, 0.36, 1);
                 }
             }
@@ -245,6 +256,7 @@ export component MainWindow inherits Window {
             FullLibrary {
                 x: 0;
                 use_keys: use_keys;
+                is_console: is_console;
                 width: parent.width;
                 height: parent.height;
                 y: root.current_screen == "full_library" ? 0px : parent.height;
@@ -264,7 +276,7 @@ export component MainWindow inherits Window {
 
                 animate y {
                     // duration: Theme.is-desktop ? 260ms : 0ms;
-                    duration: 240ms;
+                    duration: root.is_console ? 0ms : 240ms;
                     easing: cubic-bezier(0.22, 1, 0.36, 1);
                 }
             }
@@ -334,9 +346,16 @@ export component MainWindow inherits Window {
         }
     }
 
+    if root.is_launching: LaunchScreen {
+        art: root.launch_art;
+        title: root.launch_title;
+        is_console: root.is_console;
+    }
+
     if root.booting: BootScreen {
         ready: root.catalog_ready;
         finished => { root.booting = false; }
+        load => { root.load_catalog(); }
     }
 
     // touch := TouchArea {

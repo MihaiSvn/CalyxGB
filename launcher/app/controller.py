@@ -14,6 +14,9 @@ from launcher.metadata.media import DATA_DIR
 from launcher.metadata.catalog import ensure_catalog_loaded
 from launcher.state import AppState, FileBrowserState, Screen, SortMode, SORT_ORDER
 
+import slint
+from datetime import timedelta
+
 CUSTOM_DIRS = {
     "custom_cover_path": DATA_DIR / "custom" / "covers",
     "custom_screenshot_path": DATA_DIR / "custom" / "screenshots",
@@ -170,7 +173,7 @@ class Controller:
 
     def load_catalog(self) -> None:
         self.catalog_task.start(lambda: ensure_catalog_loaded(self.repo))
-        
+
     def _on_catalog_ready(self) -> None:
         self.window.catalog_ready = True
 
@@ -324,9 +327,12 @@ class Controller:
         game = self.state.pending_launch
         self.state.pending_launch = None
         self.state.is_game_running = True
-        self.emulator.start(game)
+        self.view.show_launch_screen(game)
+        # Give the screen time to draw before the emulator starts
+        slint.Timer.single_shot(timedelta(milliseconds=200), lambda: self.emulator.start(game))
     def _on_game_exit(self) -> None:
         self.state.is_game_running = False
         self.state.selected_index = 0
+        self.window.is_launching = False
         self._reload_games()
         self.refresh()

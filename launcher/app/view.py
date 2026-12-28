@@ -172,3 +172,9 @@ class View:
         )
     def _update_clock(self) -> None:
         self.window.current_time = datetime.now().strftime("%H:%M")
+
+    def show_launch_screen(self, game: dict) -> None:
+        art = load_image(game.get("custom_cover_path")) or load_image(game.get("cover_path"))
+        self.window.launch_art = art or slint.Image()
+        self.window.launch_title = game["display_title"]
+        self.window.is_launching = True

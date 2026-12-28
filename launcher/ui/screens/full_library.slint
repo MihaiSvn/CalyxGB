@@ -19,6 +19,8 @@ export component FullLibrary inherits Rectangle {
     callback recent_clicked();
     in property <bool> use_keys;
 
+    in property <bool> is_console;
+
     property <length> min_card_size: 220px;
     property <length> gap: 16px;
 
@@ -259,7 +261,7 @@ export component FullLibrary inherits Rectangle {
 
             for i in scroll.cards_shown: GameCard {
                 property <int> idx: scroll.first_idx + i;
-
+                is_console: root.is_console;
                 x: Math.mod(idx, scroll.columns) * scroll.stride;
                 y: Math.floor(idx / scroll.columns) * scroll.stride;
                 width: scroll.card_size;

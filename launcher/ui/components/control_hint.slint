@@ -1,5 +1,28 @@
 import { Theme } from "../theme.slint";
 
+// The box around the key or button name
+component Cap inherits Rectangle {
+    in property <string> key_label;
+    in property <bool> accent;
+
+    height: 22px;
+    background: root.accent ? #166534 : #17281f;
+    border-width: 1px;
+    border-color: root.accent ? Theme.border-focus : #3f5c4b;
+
+    label := Text {
+        text: root.key_label;
+        color: root.accent ? Theme.border-focus : Theme.accent-tint;
+        font-family: Theme.font-mono;
+        font-size: 11px * Theme.ui-scale;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    out property <length> text_width: label.preferred-width;
+}
+
 export component ControlHint inherits HorizontalLayout {
     in property <string> key_label;
     in property <string> action_label;
@@ -10,25 +33,21 @@ export component ControlHint inherits HorizontalLayout {
     spacing: 6px;
     alignment: start;
 
-    Rectangle {
-        width: root.is_key ? max(22px, label.preferred-width + 12px)
-            : root.is_pill ? 46px : 22px;
-        border-radius: root.is_key ? 4px : root.is_pill ? 6px : 11px;
-        height: 22px;
+    // Two separate elements, so switching mode always builds a fresh box with the right size
+    if root.is_key: Cap {
+        key_label: root.key_label;
+        accent: root.accent;
+        width: max(22px, self.text_width + 12px);
+        border-radius: 4px;
         y: (parent.height - self.height) / 2;
-        background: root.accent ? #166534 : #17281f;
-        border-width: 1px;
-        border-color: root.accent ? Theme.border-focus : #3f5c4b;
+    }
 
-        label:=Text {
-            text: root.key_label;
-            color: root.accent ? Theme.border-focus : Theme.accent-tint;
-            font-family: Theme.font-mono;
-            font-size: 11px * Theme.ui-scale;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
+    if !root.is_key: Cap {
+        key_label: root.key_label;
+        accent: root.accent;
+        width: root.is_pill ? max(46px, self.text_width + 12px) : 22px;
+        border-radius: root.is_pill ? 6px : 11px;
+        y: (parent.height - self.height) / 2;
     }
 
     if root.action_label != "": Text {
