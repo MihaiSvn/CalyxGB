@@ -16,6 +16,8 @@ export component FileBrowser inherits Rectangle {
 
     in property <bool> use_keys;
 
+    in property <bool> is_console;
+
     callback item_selected(int);
     callback scan_folder();
     callback close();
@@ -205,7 +207,7 @@ export component FileBrowser inherits Rectangle {
 
                     content-y: target_y;
                     animate content-y {
-                        duration: 120ms;
+                        duration: root.is_console ? 0ms : 120ms;
                         easing: ease-out;
                     }
 

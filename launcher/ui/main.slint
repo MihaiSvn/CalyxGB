@@ -308,6 +308,7 @@ export component MainWindow inherits Window {
 
     if root.show-file-browser: FileBrowser {
         use_keys: root.use_keys;
+        is_console: root.is_console;
         current_path: root.current_path;
         files: root.files-list;
         directories: root.directories-list;
