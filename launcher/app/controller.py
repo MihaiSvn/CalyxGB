@@ -38,6 +38,8 @@ class Controller:
         self.window.use_keys = False
         self.on_input(code)
     def on_input(self, code: str) -> None:
+        if self.window.booting:
+            return
         if self.state.is_game_running or self.scan_task.busy:
             return
 
@@ -75,8 +77,15 @@ class Controller:
             self.refresh()
 
     def refresh(self) -> None:
+        self._redirect_if_empty()   # new
         self.view.sync()
         self._launch_pending_game()
+
+    def _redirect_if_empty(self) -> None:
+        """Recently Played has nothing to show without games."""
+        if not self.state.games and self.state.screen_stack == [Screen.RECENTLY_PLAYED]:
+            self.state.current_screen = Screen.FULL_LIBRARY
+            self.state.library_index = 0
 
     # ---------- Library ----------
 

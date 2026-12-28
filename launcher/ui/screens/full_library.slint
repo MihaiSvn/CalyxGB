@@ -17,6 +17,7 @@ export component FullLibrary inherits Rectangle {
     callback toggle_view_clicked();
     callback columns_changed(int); // Notify Python when window resizes
     callback recent_clicked();
+    in property <bool> use_keys;
 
     property <length> min_card_size: 220px;
     property <length> gap: 16px;
@@ -24,6 +25,39 @@ export component FullLibrary inherits Rectangle {
     background: transparent;
 
 
+        // Empty library
+    if root.games.length == 0: VerticalLayout {
+        vertical-stretch: 1;
+        alignment: center;
+        spacing: 12px;
+
+        Text {
+            text: "No games added yet";
+            color: Theme.text-primary;
+            font-size: 22px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+
+        HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+
+            Text {
+                text: "Add games with";
+                color: Theme.text-muted;
+                font-size: 14px;
+                vertical-alignment: center;
+            }
+
+            ControlHint {
+                key_label: root.use_keys ? "S" : "Start";
+                action_label: "";
+                is_pill: true;
+                is_key: root.use_keys;
+            }
+        }
+    }
 
     VerticalLayout {
         padding-left: Theme.is-desktop ? 36px : 24px;
@@ -176,7 +210,7 @@ export component FullLibrary inherits Rectangle {
         }
 
         // Responsive scrollable grid
-        if root.is_grid_view: scroll := ScrollView {
+        if root.is_grid_view && root.games.length > 0: scroll := ScrollView {
             
                 init => {
                     root.columns_changed(self.columns);
@@ -239,7 +273,7 @@ export component FullLibrary inherits Rectangle {
             }
         }
 
-        if !root.is_grid_view: VerticalLayout {
+        if !root.is_grid_view && root.games.length > 0: VerticalLayout {
             vertical-stretch: 1;
             spacing: 6px;
 

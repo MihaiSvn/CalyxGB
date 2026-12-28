@@ -80,6 +80,6 @@ class FileBrowserState:
         self.selected_index = 0
         self.current_path = Path.home()
         self.show_all = False
-        self.extensions = (".gb,")
+        self.extensions = (".gb",)
         self.pick_column = None
         self.load()

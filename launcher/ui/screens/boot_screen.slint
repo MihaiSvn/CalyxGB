@@ -1,0 +1,37 @@
+import { Theme } from "../theme.slint";
+
+export component BootScreen inherits Rectangle {
+    callback finished();
+
+    property <int> step: 0;
+
+    background: #0A0D0B;
+    opacity: root.step < 2 ? 1 : 0;
+    animate opacity { duration: 300ms; }
+
+    TouchArea { } // Block clicks while booting
+
+    // step 0 -> 1: logo appears, 1 -> 2: fade out, 2 -> done
+    Timer {
+        interval: root.step == 0 ? 50ms : root.step == 1 ? 1600ms : 300ms;
+        running: true;
+        triggered => {
+            if (root.step == 2) {
+                root.finished();
+            } else {
+                root.step += 1;
+            }
+        }
+    }
+
+    Text {
+        text: "CalyxGB";
+        color: Theme.accent;
+        font-size: 56px;
+        font-weight: 700;
+        y: (parent.height - self.height) / 2 + (root.step == 0 ? -40px : 0px);
+        opacity: root.step == 0 ? 0 : 1;
+        animate y { duration: 600ms; easing: ease-out; }
+        animate opacity { duration: 600ms; }
+    }
+}
