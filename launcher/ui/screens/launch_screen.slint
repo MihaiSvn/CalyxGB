@@ -3,7 +3,6 @@ import { Theme } from "../theme.slint";
 export component LaunchScreen inherits Rectangle {
     in property <image> art;
     in property <string> title;
-    in property <bool> is_console;
 
     property <bool> glow;
     property <int> ticks;
@@ -44,7 +43,7 @@ export component LaunchScreen inherits Rectangle {
         color: root.glow ? Theme.accent-tint : Theme.accent;
         font-size: 28px;
         font-weight: 700;
-        animate color { duration: root.is_console? 0ms : 500ms; }
+        animate color { duration: 500ms; }
     }
 
     Timer {
