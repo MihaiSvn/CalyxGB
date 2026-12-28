@@ -1,9 +1,13 @@
+import sys
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
-
+from unittest.mock import MagicMock, Mock
+ 
 import pytest
-
+ 
+# Importing the real slint fails without a display (as on CI), and these tests never draw
+sys.modules["slint"] = MagicMock()
+ 
 from launcher.app.controller import Controller
 from launcher.db.repository import GameRepository
 from launcher.metadata.scanner import ScanReport
