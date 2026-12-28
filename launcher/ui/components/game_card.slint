@@ -14,11 +14,11 @@ export component GameCard inherits Rectangle {
     height: root.is_selected ? root.base_size + 40px : root.base_size;
 
     animate width { 
-        duration: root.is_console ? 150ms : 0ms;
+        duration: root.is_console ? 0ms : 150ms;
         easing: ease-out; 
     }
     animate height { 
-        duration: root.is_console ? 150ms : 0ms;
+        duration: root.is_console ? 0ms : 150ms;
         easing: ease-out;
     }
 
