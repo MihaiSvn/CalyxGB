@@ -13,6 +13,7 @@ from launcher.utils.delete_file_from_destination import delete_file_from_destina
 from launcher.metadata.media import DATA_DIR
 from launcher.metadata.catalog import ensure_catalog_loaded
 from launcher.state import AppState, FileBrowserState, Screen, SortMode, SORT_ORDER
+import subprocess,sys
 
 import slint
 from datetime import timedelta
@@ -172,7 +173,11 @@ class Controller:
     # ---------- Catalog ----------
 
     def load_catalog(self) -> None:
-        self.catalog_task.start(lambda: ensure_catalog_loaded(self.repo))
+        def work() -> None:
+            if self.repo.is_catalog_empty():
+                subprocess.run([sys.executable, "-m", "launcher.db.import_dat"], check=True)
+
+        self.catalog_task.start(work)
 
     def _on_catalog_ready(self) -> None:
         self.window.catalog_ready = True
